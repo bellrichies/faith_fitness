@@ -1,0 +1,14 @@
+/.env
+/vendor/
+/docs/
+/storage/
+/template/
+/.github/
+/.ia-instructions/
+/.vscode/
+/storage/cache/*
+/storage/logs/*
+!/storage/cache/.gitkeep
+!/storage/logs/.gitkeep
+/.phpunit.cache/
+/.phpunit.result.cache
