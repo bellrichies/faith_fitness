@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faith & Fitness Rally Lagos | Fitness, Faith, Wellness & Community Event</title>
+  <meta name="description" content="Register for Faith & Fitness Rally Lagos, a community event combining fitness activities, faith, inspiration, networking, wellness, and personal growth.">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="canonical" href="/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Faith & Fitness Rally Lagos">
+  <meta property="og:description" content="Strengthen your body, renew your spirit, and connect with purpose at Faith & Fitness Rally Lagos.">
+  <meta property="og:image" content="assets/faith-fitness-hero.png">
+  <meta property="og:url" content="/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Faith & Fitness Rally Lagos">
+  <meta name="twitter:description" content="Fitness, faith, wellness, networking, and community in Lagos.">
+  <meta name="twitter:image" content="assets/faith-fitness-hero.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#0f3d2e',
+            leaf: '#2fb344',
+            coral: '#f9735b',
+            gold: '#f4b84a',
+            ink: '#17211f',
+            mist: '#f5f7f1'
+          },
+          boxShadow: {
+            lift: '0 18px 45px rgba(15, 61, 46, 0.14)'
+          }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    :focus-visible { outline: 3px solid #f4b84a; outline-offset: 3px; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .mobile-nav-toggle {
+      display: grid;
+      position: absolute;
+      top: 0.625rem;
+      right: 1rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+    @media (min-width: 1024px) {
+      .mobile-nav-toggle { display: none; }
+    }
+    .hero-copy,
+    .hero-copy h1,
+    .hero-copy p {
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    @media (max-width: 639px) {
+      .mobile-nav-toggle {
+        right: max(1rem, calc(100vw - 23.375rem));
+      }
+      .hero-copy {
+        width: min(22.5rem, calc(100vw - 2rem));
+      }
+      .hero-copy h1 {
+        max-width: 12ch;
+      }
+      .hero-copy .hero-tagline {
+        max-width: min(18rem, calc(100vw - 2rem));
+      }
+      .hero-copy .hero-description {
+        max-width: min(20rem, calc(100vw - 2rem));
+      }
+      main h2,
+      main h3,
+      main p {
+        overflow-wrap: break-word;
+      }
+      main h2 {
+        max-width: min(22rem, calc(100vw - 2rem)) !important;
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      "name": "Faith & Fitness Rally Lagos",
+      "description": "A Lagos community event combining fitness activities, faith, inspiration, networking, wellness, and community growth.",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "location": {
+        "@type": "Place",
+        "name": "Lagos venue to be confirmed",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Lagos",
+          "addressCountry": "NG"
+        }
+      },
+      "offers": {
+        "@type": "Offer",
+        "name": "Regular Pass",
+        "price": "3500",
+        "priceCurrency": "NGN",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  </script>
+</head>
+<body class="bg-mist text-ink antialiased" x-data="{ mobileMenu: false, activeFaq: 0, registering: false, sponsorLoading: false, registrationNotice: false, sponsorNotice: false }">
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/15 bg-forest/90 text-white backdrop-blur-xl">
+    <nav class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Primary navigation">
+      <a href="#top" class="flex min-w-0 items-center gap-3" aria-label="Faith & Fitness Rally Lagos home">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] bg-white text-forest shadow-sm">
+          <i data-lucide="heart-pulse" class="h-5 w-5" aria-hidden="true"></i>
+        </span>
+        <span class="min-w-0">
+          <span class="block text-sm font-black uppercase">Faith & Fitness</span>
+          <span class="block text-xs text-white/75">Rally Lagos</span>
+        </span>
+      </a>
+
+      <div class="hidden items-center gap-7 text-sm font-semibold lg:flex">
+        <a class="text-white/85 transition hover:text-white" href="#experience">Experience</a>
+        <a class="text-white/85 transition hover:text-white" href="#schedule">Schedule</a>
+        <a class="text-white/85 transition hover:text-white" href="#tickets">Tickets</a>
+        <a class="text-white/85 transition hover:text-white" href="#sponsor">Sponsors</a>
+        <a class="text-white/85 transition hover:text-white" href="#faq">FAQ</a>
+      </div>
+
+      <div class="hidden items-center gap-3 lg:flex">
+        <a href="#register" class="inline-flex h-11 items-center gap-2 rounded-[8px] bg-gold px-5 text-sm font-black text-forest shadow-sm transition hover:bg-white">
+          Register Now
+          <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <button type="button" class="mobile-nav-toggle ml-auto rounded-[8px] border border-white/25 bg-white/10 text-white" @click="mobileMenu = !mobileMenu" :aria-expanded="mobileMenu.toString()" aria-controls="mobile-menu" aria-label="Toggle menu">
+        <i data-lucide="menu" class="h-5 w-5" aria-hidden="true"></i>
+      </button>
+    </nav>
+
+    <div id="mobile-menu" class="border-t border-white/15 bg-forest px-4 py-4 lg:hidden" x-cloak x-show="mobileMenu" x-transition>
+      <div class="grid gap-2 text-sm font-semibold">
+        <a class="rounded-[8px] px-3 py-3 text-white/90 hover:bg-white/10" href="#experience" @click="mobileMenu = false">Experience</a>
+        <a class="rounded-[8px] px-3 py-3 text-white/90 hover:bg-white/10" href="#schedule" @click="mobileMenu = false">Schedule</a>
+        <a class="rounded-[8px] px-3 py-3 text-white/90 hover:bg-white/10" href="#tickets" @click="mobileMenu = false">Tickets</a>
+        <a class="rounded-[8px] px-3 py-3 text-white/90 hover:bg-white/10" href="#sponsor" @click="mobileMenu = false">Sponsors</a>
+        <a class="rounded-[8px] px-3 py-3 text-white/90 hover:bg-white/10" href="#faq" @click="mobileMenu = false">FAQ</a>
+        <a href="#register" class="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-[8px] bg-gold px-5 font-black text-forest" @click="mobileMenu = false">
+          Register Now
+          <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="relative overflow-hidden bg-forest pt-16 text-white lg:min-h-[92vh]">
+      <img src="assets/faith-fitness-hero.png" alt="Participants warming up together at a community fitness event" class="absolute inset-0 h-full w-full object-cover">
+      <div class="absolute inset-0 bg-forest/72"></div>
+      <div class="absolute inset-y-0 left-0 w-full bg-[linear-gradient(90deg,rgba(15,61,46,0.98)_0%,rgba(15,61,46,0.88)_38%,rgba(15,61,46,0.35)_100%)]"></div>
+
+      <div class="relative mx-auto grid max-w-7xl px-4 py-12 sm:px-6 lg:min-h-[calc(92vh-4rem)] lg:content-center lg:px-8 lg:py-16">
+        <div class="hero-copy w-full max-w-3xl">
+          <div class="mb-5 inline-flex items-center gap-2 rounded-[8px] border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold uppercase text-white">
+            <i data-lucide="map-pin" class="h-4 w-4 text-gold" aria-hidden="true"></i>
+            Lagos community wellness event
+          </div>
+          <h1 class="max-w-3xl text-3xl font-black leading-[1.08] sm:text-5xl lg:text-7xl">
+            Faith & Fitness Rally Lagos
+          </h1>
+          <p class="hero-tagline mt-5 max-w-2xl text-lg font-semibold leading-7 text-gold sm:text-2xl sm:leading-9">
+            Strengthen Your Body. Renew Your Spirit. Connect With Purpose.
+          </p>
+          <p class="hero-description mt-5 max-w-2xl text-sm leading-7 text-white/86 sm:text-lg sm:leading-8">
+            A high-energy rally bringing together fitness activities, faith-filled inspiration, networking, games, wellness conversations, and community connection in Lagos.
+          </p>
+
+          <div class="mt-8 grid gap-3 sm:grid-cols-3">
+            <div class="rounded-[8px] border border-white/20 bg-white/10 p-4 backdrop-blur">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase text-white/70">
+                <i data-lucide="calendar-days" class="h-4 w-4 text-gold" aria-hidden="true"></i>
+                Date
+              </div>
+              <p class="mt-2 font-black">To be confirmed</p>
+            </div>
+            <div class="rounded-[8px] border border-white/20 bg-white/10 p-4 backdrop-blur">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase text-white/70">
+                <i data-lucide="clock-3" class="h-4 w-4 text-gold" aria-hidden="true"></i>
+                Time
+              </div>
+              <p class="mt-2 font-black">8:00 AM prompt</p>
+            </div>
+            <div class="rounded-[8px] border border-white/20 bg-white/10 p-4 backdrop-blur">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase text-white/70">
+                <i data-lucide="navigation" class="h-4 w-4 text-gold" aria-hidden="true"></i>
+                Venue
+              </div>
+              <p class="mt-2 font-black">Lagos venue TBC</p>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a href="#register" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-[8px] bg-gold px-6 text-base font-black text-forest shadow-lift transition hover:bg-white">
+              Register Now
+              <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+            </a>
+            <a href="#sponsor" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-[8px] border border-white/30 bg-white/10 px-6 text-base font-black text-white transition hover:bg-white hover:text-forest">
+              Become a Partner
+              <i data-lucide="handshake" class="h-5 w-5" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white py-6">
+      <div class="mx-auto grid max-w-7xl gap-3 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 rounded-[8px] border border-slate-200 bg-mist p-4">
+          <i data-lucide="shield-check" class="h-6 w-6 shrink-0 text-leaf" aria-hidden="true"></i>
+          <span class="text-sm font-bold">Secure Paystack payment flow</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-[8px] border border-slate-200 bg-mist p-4">
+          <i data-lucide="mail-check" class="h-6 w-6 shrink-0 text-coral" aria-hidden="true"></i>
+          <span class="text-sm font-bold">Email confirmation after payment</span>
+        </div>
+        <div class="flex items-center gap-3 rounded-[8px] border border-slate-200 bg-mist p-4">
+          <i data-lucide="message-circle" class="h-6 w-6 shrink-0 text-gold" aria-hidden="true"></i>
+          <span class="text-sm font-bold">WhatsApp community for paid attendees</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-sm font-black uppercase text-coral">What to expect</p>
+          <h2 class="mt-3 text-3xl font-black leading-tight text-forest sm:text-4xl">Built for movement, meaning, and real connection.</h2>
+          <p class="mt-4 text-base leading-8 text-slate-700">The rally blends physical activity with inspiration and networking, so participants leave energized, encouraged, and connected.</p>
+        </div>
+
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          <article class="rounded-[8px] border border-slate-200 bg-white p-6 shadow-sm">
+            <i data-lucide="dumbbell" class="h-8 w-8 text-leaf" aria-hidden="true"></i>
+            <h3 class="mt-5 text-xl font-black text-forest">Fitness Activities</h3>
+            <p class="mt-3 leading-7 text-slate-700">Group workouts, aerobics, stretches, wellness exercises, and optional walk or run activities.</p>
+          </article>
+          <article class="rounded-[8px] border border-slate-200 bg-white p-6 shadow-sm">
+            <i data-lucide="users-round" class="h-8 w-8 text-coral" aria-hidden="true"></i>
+            <h3 class="mt-5 text-xl font-black text-forest">Networking & Community</h3>
+            <p class="mt-3 leading-7 text-slate-700">Connect with entrepreneurs, creatives, professionals, wellness enthusiasts, and like-minded people.</p>
+          </article>
+          <article class="rounded-[8px] border border-slate-200 bg-white p-6 shadow-sm">
+            <i data-lucide="sparkles" class="h-8 w-8 text-gold" aria-hidden="true"></i>
+            <h3 class="mt-5 text-xl font-black text-forest">Faith & Inspiration</h3>
+            <p class="mt-3 leading-7 text-slate-700">Encouragement, motivation, worship moments, and transformational conversations in a warm event setting.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedule" class="bg-forest py-16 text-white sm:py-20">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:px-8">
+        <div>
+          <p class="text-sm font-black uppercase text-gold">Event schedule</p>
+          <h2 class="mt-3 text-3xl font-black leading-tight sm:text-4xl">A focused rally flow from check-in to closing photos.</h2>
+          <p class="mt-5 leading-8 text-white/78">The schedule is structured for energy, rest, connection, inspiration, and shared celebration.</p>
+        </div>
+
+        <div class="grid gap-3">
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">8:00 AM</time>
+            <div>
+              <h3 class="font-black">Registration & Check-In</h3>
+              <p class="mt-1 text-sm text-white/72">Arrival, ticket validation, and participant welcome.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">8:30 AM</time>
+            <div>
+              <h3 class="font-black">Warm Up Session</h3>
+              <p class="mt-1 text-sm text-white/72">Light movement and guided preparation.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">9:00 AM</time>
+            <div>
+              <h3 class="font-black">Fitness Activities Begin</h3>
+              <p class="mt-1 text-sm text-white/72">Group workouts, aerobics, and wellness exercises.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">10:30 AM</time>
+            <div>
+              <h3 class="font-black">Networking Break</h3>
+              <p class="mt-1 text-sm text-white/72">Refreshments and intentional community connection.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">11:00 AM</time>
+            <div>
+              <h3 class="font-black">Inspirational Session</h3>
+              <p class="mt-1 text-sm text-white/72">Faith, encouragement, and personal growth conversations.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">12:00 PM</time>
+            <div>
+              <h3 class="font-black">Games & Engagement</h3>
+              <p class="mt-1 text-sm text-white/72">Community activities and interactive moments.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[92px_1fr] gap-4 rounded-[8px] border border-white/15 bg-white/10 p-4">
+            <time class="font-black text-gold">1:00 PM</time>
+            <div>
+              <h3 class="font-black">Closing & Group Photos</h3>
+              <p class="mt-1 text-sm text-white/72">Final remarks, memories, and community photos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tickets" class="bg-white py-16 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-sm font-black uppercase text-coral">Tickets</p>
+          <h2 class="mt-3 text-3xl font-black leading-tight text-forest sm:text-4xl">Choose your rally pass.</h2>
+          <p class="mt-4 leading-8 text-slate-700">Start with a Regular Pass or upgrade to Premium once final VIP pricing is confirmed.</p>
+        </div>
+
+        <div class="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-2">
+          <article class="rounded-[8px] border-2 border-leaf bg-white p-6 shadow-lift">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 class="text-2xl font-black text-forest">Regular Pass</h3>
+                <p class="mt-2 text-sm font-bold text-leaf">Best entry package</p>
+              </div>
+              <i data-lucide="badge-check" class="h-7 w-7 shrink-0 text-leaf" aria-hidden="true"></i>
+            </div>
+            <p class="mt-6 text-4xl font-black text-forest">&#8358;3,500</p>
+            <ul class="mt-6 grid gap-3 text-sm text-slate-700">
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true"></i>Access to all rally activities</li>
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true"></i>Participation kit</li>
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true"></i>Networking access</li>
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true"></i>Refreshments and group sessions</li>
+            </ul>
+            <a href="#register" class="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-forest px-5 text-sm font-black text-white transition hover:bg-leaf">
+              Select Regular
+              <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+            </a>
+          </article>
+
+          <article class="rounded-[8px] border border-slate-200 bg-mist p-6">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 class="text-2xl font-black text-forest">Premium Pass</h3>
+                <p class="mt-2 text-sm font-bold text-coral">Price pending confirmation</p>
+              </div>
+              <i data-lucide="star" class="h-7 w-7 shrink-0 text-coral" aria-hidden="true"></i>
+            </div>
+            <p class="mt-6 text-4xl font-black text-forest">TBC</p>
+            <ul class="mt-6 grid gap-3 text-sm text-slate-700">
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true"></i>Everything in Regular Pass</li>
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true"></i>Priority check-in</li>
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true"></i>Premium seating or access</li>
+              <li class="flex gap-3"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-coral" aria-hidden="true"></i>Exclusive merchandise and VIP networking</li>
+            </ul>
+            <button type="button" class="mt-7 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-[8px] bg-slate-300 px-5 text-sm font-black text-slate-600" disabled>
+              Coming Soon
+              <i data-lucide="lock" class="h-4 w-4" aria-hidden="true"></i>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="register" class="py-16 sm:py-20">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+        <div>
+          <p class="text-sm font-black uppercase text-coral">Registration</p>
+          <h2 class="mt-3 text-3xl font-black leading-tight text-forest sm:text-4xl">Ready to join us?</h2>
+          <p class="mt-5 leading-8 text-slate-700">Complete the form, choose your pass, and continue to secure payment. The WhatsApp community link appears after payment confirmation.</p>
+
+          <div class="mt-8 grid gap-4">
+            <div class="flex gap-3">
+              <i data-lucide="circle-check" class="mt-1 h-5 w-5 shrink-0 text-leaf" aria-hidden="true"></i>
+              <div>
+                <h3 class="font-black text-forest">Short mobile-friendly form</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-700">Required details are kept focused for a fast registration flow.</p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <i data-lucide="circle-check" class="mt-1 h-5 w-5 shrink-0 text-leaf" aria-hidden="true"></i>
+              <div>
+                <h3 class="font-black text-forest">Server-verified payment</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-700">Payment status is confirmed only after gateway verification.</p>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <i data-lucide="circle-check" class="mt-1 h-5 w-5 shrink-0 text-leaf" aria-hidden="true"></i>
+              <div>
+                <h3 class="font-black text-forest">Clear confirmation</h3>
+                <p class="mt-1 text-sm leading-6 text-slate-700">Attendees receive a registration code and event details after payment.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form class="rounded-[8px] border border-slate-200 bg-white p-5 shadow-lift sm:p-8" action="/register" method="post" @submit.prevent="registering = true; setTimeout(() => { registering = false; registrationNotice = true }, 900)">
+          <div class="grid gap-5">
+            <div x-show="registrationNotice" x-cloak class="rounded-[8px] border border-leaf/30 bg-leaf/10 p-4 text-sm font-semibold text-forest">
+              Template state: registration captured. Connect this form to `/register` in the backend flow.
+            </div>
+
+            <div>
+              <label for="full_name" class="text-sm font-black text-forest">Full name</label>
+              <input id="full_name" name="full_name" type="text" autocomplete="name" required class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest" placeholder="Enter your full name">
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="phone" class="text-sm font-black text-forest">Phone number</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest" placeholder="+234">
+              </div>
+              <div>
+                <label for="email" class="text-sm font-black text-forest">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" required class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest" placeholder="you@example.com">
+              </div>
+            </div>
+
+            <fieldset>
+              <legend class="text-sm font-black text-forest">Select package</legend>
+              <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <label class="flex cursor-pointer gap-3 rounded-[8px] border-2 border-leaf bg-leaf/5 p-4">
+                  <input type="radio" name="package" value="regular" class="mt-1" checked>
+                  <span>
+                    <span class="block font-black text-forest">Regular Pass</span>
+                    <span class="mt-1 block text-sm text-slate-700">&#8358;3,500</span>
+                  </span>
+                </label>
+                <label class="flex cursor-not-allowed gap-3 rounded-[8px] border border-slate-200 bg-slate-100 p-4 opacity-70">
+                  <input type="radio" name="package" value="premium" class="mt-1" disabled>
+                  <span>
+                    <span class="block font-black text-forest">Premium Pass</span>
+                    <span class="mt-1 block text-sm text-slate-700">Price TBC</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div>
+              <label for="fitness_level" class="text-sm font-black text-forest">Fitness level</label>
+              <select id="fitness_level" name="fitness_level" class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest">
+                <option value="">Select an option</option>
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Advanced</option>
+              </select>
+            </div>
+
+            <label class="flex items-start gap-3 text-sm leading-6 text-slate-700">
+              <input type="checkbox" name="waiver" required class="mt-1">
+              <span>I agree to the event terms, physical activity waiver, and event communication related to my registration.</span>
+            </label>
+
+            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-forest px-5 text-base font-black text-white transition hover:bg-leaf disabled:cursor-wait disabled:bg-slate-500" :disabled="registering">
+              <span x-show="!registering">Continue To Payment</span>
+              <span x-show="registering" x-cloak>Processing...</span>
+              <i data-lucide="credit-card" class="h-5 w-5" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="sponsor" class="bg-white py-16 sm:py-20">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div>
+          <p class="text-sm font-black uppercase text-coral">Sponsorship</p>
+          <h2 class="mt-3 text-3xl font-black leading-tight text-forest sm:text-4xl">Partner with Faith & Fitness Rally Lagos.</h2>
+          <p class="mt-5 leading-8 text-slate-700">Sponsors can gain brand visibility, product exposure, community engagement, social media promotion, and on-site activation opportunities.</p>
+          <div class="mt-8 grid gap-3 sm:grid-cols-2">
+            <div class="rounded-[8px] border border-slate-200 bg-mist p-4">
+              <i data-lucide="megaphone" class="h-6 w-6 text-coral" aria-hidden="true"></i>
+              <p class="mt-3 font-black text-forest">Brand visibility</p>
+            </div>
+            <div class="rounded-[8px] border border-slate-200 bg-mist p-4">
+              <i data-lucide="package-open" class="h-6 w-6 text-leaf" aria-hidden="true"></i>
+              <p class="mt-3 font-black text-forest">Product exposure</p>
+            </div>
+            <div class="rounded-[8px] border border-slate-200 bg-mist p-4">
+              <i data-lucide="share-2" class="h-6 w-6 text-gold" aria-hidden="true"></i>
+              <p class="mt-3 font-black text-forest">Social promotion</p>
+            </div>
+            <div class="rounded-[8px] border border-slate-200 bg-mist p-4">
+              <i data-lucide="tent-tree" class="h-6 w-6 text-forest" aria-hidden="true"></i>
+              <p class="mt-3 font-black text-forest">On-site activation</p>
+            </div>
+          </div>
+        </div>
+
+        <form class="rounded-[8px] border border-slate-200 bg-mist p-5 sm:p-8" action="/sponsor-enquiry" method="post" @submit.prevent="sponsorLoading = true; setTimeout(() => { sponsorLoading = false; sponsorNotice = true }, 900)">
+          <div class="grid gap-5">
+            <div x-show="sponsorNotice" x-cloak class="rounded-[8px] border border-coral/30 bg-coral/10 p-4 text-sm font-semibold text-forest">
+              Template state: sponsor enquiry submitted. Connect this form to `/sponsor-enquiry`.
+            </div>
+
+            <div>
+              <label for="organization_name" class="text-sm font-black text-forest">Organization name</label>
+              <input id="organization_name" name="organization_name" type="text" required class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest">
+            </div>
+            <div>
+              <label for="contact_name" class="text-sm font-black text-forest">Contact person</label>
+              <input id="contact_name" name="contact_name" type="text" required class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest">
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="sponsor_email" class="text-sm font-black text-forest">Email</label>
+                <input id="sponsor_email" name="email" type="email" required class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest">
+              </div>
+              <div>
+                <label for="sponsor_phone" class="text-sm font-black text-forest">Phone</label>
+                <input id="sponsor_phone" name="phone" type="tel" class="mt-2 h-12 w-full rounded-[8px] border border-slate-300 px-4 text-base outline-none transition focus:border-forest">
+              </div>
+            </div>
+            <div>
+              <label for="message" class="text-sm font-black text-forest">Message</label>
+              <textarea id="message" name="message" rows="4" class="mt-2 w-full rounded-[8px] border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-forest" placeholder="Tell us how your brand would like to partner."></textarea>
+            </div>
+            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-coral px-5 text-base font-black text-white transition hover:bg-forest disabled:cursor-wait disabled:bg-slate-500" :disabled="sponsorLoading">
+              <span x-show="!sponsorLoading">Submit Sponsor Enquiry</span>
+              <span x-show="sponsorLoading" x-cloak>Sending...</span>
+              <i data-lucide="send" class="h-5 w-5" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="faq" class="py-16 sm:py-20">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <p class="text-sm font-black uppercase text-coral">FAQ</p>
+          <h2 class="mt-3 text-3xl font-black leading-tight text-forest sm:text-4xl">Common questions.</h2>
+        </div>
+
+        <div class="mt-10 grid gap-3">
+          <div class="rounded-[8px] border border-slate-200 bg-white">
+            <button class="flex w-full items-center justify-between gap-4 p-5 text-left font-black text-forest" type="button" @click="activeFaq = activeFaq === 1 ? 0 : 1" :aria-expanded="(activeFaq === 1).toString()">
+              Who can attend?
+              <i data-lucide="chevron-down" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div class="px-5 pb-5 leading-7 text-slate-700" x-show="activeFaq === 1" x-cloak>
+              Adults interested in fitness, faith, wellness, personal growth, networking, and community connection are welcome.
+            </div>
+          </div>
+
+          <div class="rounded-[8px] border border-slate-200 bg-white">
+            <button class="flex w-full items-center justify-between gap-4 p-5 text-left font-black text-forest" type="button" @click="activeFaq = activeFaq === 2 ? 0 : 2" :aria-expanded="(activeFaq === 2).toString()">
+              Do I need to be very fit?
+              <i data-lucide="chevron-down" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div class="px-5 pb-5 leading-7 text-slate-700" x-show="activeFaq === 2" x-cloak>
+              No. Activities should be welcoming across fitness levels. Participants should move at a comfortable pace and seek medical advice if they have health concerns.
+            </div>
+          </div>
+
+          <div class="rounded-[8px] border border-slate-200 bg-white">
+            <button class="flex w-full items-center justify-between gap-4 p-5 text-left font-black text-forest" type="button" @click="activeFaq = activeFaq === 3 ? 0 : 3" :aria-expanded="(activeFaq === 3).toString()">
+              What should I come with?
+              <i data-lucide="chevron-down" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div class="px-5 pb-5 leading-7 text-slate-700" x-show="activeFaq === 3" x-cloak>
+              Comfortable workout clothing, trainers, a water bottle, and your registration confirmation or ticket reference.
+            </div>
+          </div>
+
+          <div class="rounded-[8px] border border-slate-200 bg-white">
+            <button class="flex w-full items-center justify-between gap-4 p-5 text-left font-black text-forest" type="button" @click="activeFaq = activeFaq === 4 ? 0 : 4" :aria-expanded="(activeFaq === 4).toString()">
+              Can groups register together?
+              <i data-lucide="chevron-down" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div class="px-5 pb-5 leading-7 text-slate-700" x-show="activeFaq === 4" x-cloak>
+              Group registration can be added in a future phase. For the MVP, each attendee should register with their own name, phone, and email.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-ink py-10 text-white">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-[1.2fr_0.8fr_0.8fr] lg:px-8">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-[8px] bg-gold text-forest">
+            <i data-lucide="heart-pulse" class="h-5 w-5" aria-hidden="true"></i>
+          </span>
+          <div>
+            <p class="font-black">Faith & Fitness Rally Lagos</p>
+            <p class="text-sm text-white/65">Strengthen. Renew. Connect.</p>
+          </div>
+        </div>
+        <p class="mt-5 max-w-md leading-7 text-white/70">A mobile-first event experience for registration, ticket payments, attendee confirmation, and community updates.</p>
+      </div>
+
+      <div>
+        <h2 class="font-black">Quick links</h2>
+        <div class="mt-4 grid gap-2 text-sm text-white/72">
+          <a href="#experience" class="hover:text-white">Experience</a>
+          <a href="#tickets" class="hover:text-white">Tickets</a>
+          <a href="#register" class="hover:text-white">Register</a>
+          <a href="#sponsor" class="hover:text-white">Sponsors</a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="font-black">Contact</h2>
+        <div class="mt-4 grid gap-2 text-sm text-white/72">
+          <p>Lagos, Nigeria</p>
+          <p>Phone to be confirmed</p>
+          <p>Email to be confirmed</p>
+        </div>
+      </div>
+    </div>
+    <div class="mx-auto mt-8 max-w-7xl border-t border-white/10 px-4 pt-6 text-sm text-white/55 sm:px-6 lg:px-8">
+      &copy; 2026 Faith & Fitness Rally Lagos. All Rights Reserved.
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('load', function () {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -47,6 +47,9 @@ final class View
 
     private function path(string $view): string
     {
-        return $this->viewPath . DIRECTORY_SEPARATOR . str_replace('.', DIRECTORY_SEPARATOR, $view) . '.php';
+        // Support both dot-notation (pages.home) and slash-notation (pages/home)
+        $normalized = str_replace(['.', '/'], DIRECTORY_SEPARATOR, $view);
+
+        return $this->viewPath . DIRECTORY_SEPARATOR . $normalized . '.php';
     }
 }

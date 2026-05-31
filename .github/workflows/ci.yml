@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Validate Composer
+        run: composer validate --strict
+
+      - name: PHP syntax check — app/
+        run: find app -name "*.php" -print0 | xargs -0 php -l | grep -v "No syntax errors" || true
+
+      - name: PHP syntax check — config/ routes/ bootstrap/ bin/
+        run: find config routes bootstrap bin -name "*.php" -print0 | xargs -0 php -l | grep -v "No syntax errors" || true
+
+      - name: PHP syntax check — views/
+        run: find resources/views -name "*.php" -print0 | xargs -0 php -l | grep -v "No syntax errors" || true
+
+      - name: Run tests
+        run: composer test

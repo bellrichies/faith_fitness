@@ -3,16 +3,106 @@
 declare(strict_types=1);
 
 use FaithFitness\Controllers\HomeController;
+use FaithFitness\Controllers\RegistrationController;
+use FaithFitness\Controllers\PaymentController;
+use FaithFitness\Controllers\PaymentWebhookController;
+use FaithFitness\Controllers\LeadCaptureController;
+use FaithFitness\Controllers\SponsorEnquiryController;
+use FaithFitness\Controllers\PageController;
+use FaithFitness\Controllers\Admin\AuthController;
+use FaithFitness\Controllers\Admin\DashboardController;
+use FaithFitness\Controllers\Admin\RegistrationController as AdminRegistrationController;
+use FaithFitness\Controllers\Admin\PaymentController as AdminPaymentController;
+use FaithFitness\Controllers\Admin\SponsorController;
+use FaithFitness\Controllers\Admin\SettingsController;
+use FaithFitness\Controllers\Admin\TicketPackageController;
+use FaithFitness\Controllers\Admin\FaqController;
+use FaithFitness\Controllers\Admin\MediaController;
+use FaithFitness\Controllers\Admin\LeadCaptureController as AdminLeadCaptureController;
+use FaithFitness\Controllers\Admin\AuditLogController;
+use FaithFitness\Controllers\Admin\ExportController;
+use FaithFitness\Middleware\AuthMiddleware;
+use FaithFitness\Middleware\CsrfMiddleware;
+use FaithFitness\Middleware\RoleMiddleware;
 use FaithFitness\Support\Request;
 use FaithFitness\Support\Response;
 use FaithFitness\Support\Router;
 
 return static function (Router $router): void {
+
+    // ── Public Routes ─────────────────────────────────────────
     $router->get('/', [HomeController::class, 'index']);
     $router->get('/health', [HomeController::class, 'health']);
+    $router->post('/health', static fn (Request $request): Response => Response::json(['success' => true]));
 
-    $router->post('/health', static fn (Request $request): Response => Response::json([
-        'success' => true,
-        'message' => 'POST routing is available.',
-    ]));
+    $router->get('/pre-launch',  [LeadCaptureController::class, 'show']);
+    $router->post('/pre-launch', [LeadCaptureController::class, 'store'], [CsrfMiddleware::class]);
+
+    $router->get('/privacy-policy', [PageController::class, 'privacyPolicy']);
+
+    $router->get('/register',                    [RegistrationController::class, 'create']);
+    $router->post('/register',                   [RegistrationController::class, 'store'], [CsrfMiddleware::class]);
+    $router->post('/register/check-duplicate',   [RegistrationController::class, 'checkDuplicate']);
+
+    $router->get('/payment/{registrationCode}',     [PaymentController::class, 'show']);
+    $router->post('/payment/initialize',            [PaymentController::class, 'initialize'], [CsrfMiddleware::class]);
+    $router->get('/payment/callback',               [PaymentController::class, 'callback']);
+
+    // Webhooks — no CSRF (raw body required)
+    $router->post('/payment/webhook/paystack',     [PaymentWebhookController::class, 'paystack']);
+    $router->post('/payment/webhook/flutterwave',  [PaymentWebhookController::class, 'flutterwave']);
+
+    $router->get('/registration/success/{registrationCode}', [RegistrationController::class, 'success']);
+
+    $router->post('/sponsor-enquiry', [SponsorEnquiryController::class, 'store'], [CsrfMiddleware::class]);
+
+    // ── Admin Routes ──────────────────────────────────────────
+    $router->get('/admin/login',  [AuthController::class, 'showLogin']);
+    $router->post('/admin/login', [AuthController::class, 'login'], [CsrfMiddleware::class]);
+    $router->post('/admin/logout', [AuthController::class, 'logout'], [AuthMiddleware::class, CsrfMiddleware::class]);
+
+    // Middleware stacks:
+    //  $auth    — any authenticated admin (super_admin, event_manager, checkin_staff)
+    //  $manager — super_admin + event_manager only (RoleMiddleware default roles)
+    // checkin_staff is intentionally limited to viewing registrations and checking in.
+    $auth    = [AuthMiddleware::class];
+    $manager = [AuthMiddleware::class, RoleMiddleware::class];
+
+    // Shared (all roles)
+    $router->get('/admin/dashboard',          [DashboardController::class, 'index'], $auth);
+    $router->get('/admin/registrations',      [AdminRegistrationController::class, 'index'], $auth);
+    $router->get('/admin/registrations/{id}', [AdminRegistrationController::class, 'show'], $auth);
+    $router->post('/admin/registrations/{id}/check-in', [AdminRegistrationController::class, 'checkIn'], [...$auth, CsrfMiddleware::class]);
+    // Role-aware CSV (sensitive fields excluded for checkin_staff inside the controller).
+    $router->get('/admin/export/registrations.csv', [ExportController::class, 'registrations'], $auth);
+
+    // Manager + super_admin only
+    $router->post('/admin/registrations/{id}/status', [AdminRegistrationController::class, 'updateStatus'], [...$manager, CsrfMiddleware::class]);
+
+    $router->get('/admin/payments', [AdminPaymentController::class, 'index'], $manager);
+
+    $router->get('/admin/sponsors',              [SponsorController::class, 'index'], $manager);
+    $router->post('/admin/sponsors/{id}/status', [SponsorController::class, 'updateStatus'], [...$manager, CsrfMiddleware::class]);
+
+    $router->get('/admin/settings',  [SettingsController::class, 'index'], $manager);
+    $router->post('/admin/settings', [SettingsController::class, 'update'], [...$manager, CsrfMiddleware::class]);
+
+    $router->get('/admin/tickets',  [TicketPackageController::class, 'index'], $manager);
+    $router->post('/admin/tickets', [TicketPackageController::class, 'store'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/tickets/{id}', [TicketPackageController::class, 'update'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/tickets/{id}/toggle', [TicketPackageController::class, 'toggle'], [...$manager, CsrfMiddleware::class]);
+
+    $router->get('/admin/faqs',      [FaqController::class, 'index'], $manager);
+    $router->post('/admin/faqs',     [FaqController::class, 'store'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/faqs/{id}', [FaqController::class, 'update'], [...$manager, CsrfMiddleware::class]);
+
+    $router->get('/admin/media',          [MediaController::class, 'index'], $manager);
+    $router->post('/admin/media',         [MediaController::class, 'store'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/media/{id}',    [MediaController::class, 'update'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/media/{id}/delete', [MediaController::class, 'delete'], [...$manager, CsrfMiddleware::class]);
+
+    $router->get('/admin/leads',            [AdminLeadCaptureController::class, 'index'], $manager);
+    $router->get('/admin/leads/export.csv', [ExportController::class, 'leads'], $manager);
+
+    $router->get('/admin/audit-logs',       [AuditLogController::class, 'index'], $manager);
 };
