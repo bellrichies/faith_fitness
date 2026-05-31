@@ -84,9 +84,77 @@ final class RegistrationRepository extends BaseRepository
         );
     }
 
+    /**
+     * Find an existing registration matching the email OR phone, returning the
+     * full record. An email match is preferred; otherwise the phone match is
+     * returned. Used by the recovery/resume flow.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findExisting(string $email, string $phone): ?array
+    {
+        $email = strtolower(trim($email));
+        $phone = trim($phone);
+
+        $row = $this->db->selectOne(
+            'SELECT * FROM registrations WHERE email = ? LIMIT 1',
+            [$email]
+        );
+
+        if ($row) {
+            return $row;
+        }
+
+        if ($phone === '') {
+            return null;
+        }
+
+        return $this->db->selectOne(
+            'SELECT * FROM registrations WHERE phone = ? LIMIT 1',
+            [$phone]
+        );
+    }
+
     public function create(array $data): int
     {
         return $this->insertInto('registrations', $data);
+    }
+
+    /**
+     * Restore an unpaid/cancelled registration so the applicant can resume it:
+     * refreshes mutable fields, re-records consent, and returns it to
+     * pending_payment. Never touches paid/checked-in records.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function reactivate(int $id, array $data): int
+    {
+        return $this->db->affectingStatement(
+            'UPDATE registrations
+             SET ticket_package_id = ?, full_name = ?, phone = ?, email = ?,
+                 gender = ?, age_range = ?, emergency_contact = ?, fitness_level = ?, medical_note = ?,
+                 waiver_accepted_at = ?, consent_accepted_at = ?, privacy_consent_at = ?,
+                 amount = ?, currency = ?, status = ?, updated_at = NOW()
+             WHERE id = ?',
+            [
+                (int) $data['ticket_package_id'],
+                $data['full_name'],
+                $data['phone'],
+                $data['email'],
+                $data['gender'] ?? null,
+                $data['age_range'] ?? null,
+                $data['emergency_contact'] ?? null,
+                $data['fitness_level'] ?? null,
+                $data['medical_note'] ?? null,
+                $data['waiver_accepted_at'] ?? null,
+                $data['consent_accepted_at'] ?? null,
+                $data['privacy_consent_at'] ?? null,
+                $data['amount'],
+                $data['currency'] ?? 'NGN',
+                'pending_payment',
+                $id,
+            ]
+        );
     }
 
     public function updateStatus(int $id, string $status): int

@@ -9,6 +9,7 @@ use FaithFitness\Services\LeadCaptureService;
 use FaithFitness\Support\Config;
 use FaithFitness\Support\Request;
 use FaithFitness\Support\Response;
+use FaithFitness\Support\Session;
 use FaithFitness\Support\View;
 use FaithFitness\Validation\LeadCaptureRequestValidator;
 
@@ -20,6 +21,7 @@ final class LeadCaptureController
         private readonly LeadCaptureService        $service,
         private readonly EventSettingsRepository   $settingsRepo,
         private readonly LeadCaptureRequestValidator $validator,
+        private readonly Session                   $session,
     ) {
     }
 
@@ -28,13 +30,18 @@ final class LeadCaptureController
     {
         $settings = $this->settingsRepo->first() ?? [];
 
-        if (($settings['sales_status'] ?? 'open') !== 'pre_launch') {
+        // Public visitors only see this page while the event is in pre-launch mode.
+        // Logged-in admins may always preview it regardless of the current sales status.
+        $isAdmin = (bool) $this->session->get('admin_user_id');
+
+        if (($settings['sales_status'] ?? 'open') !== 'pre_launch' && ! $isAdmin) {
             return Response::redirect('/');
         }
 
         return Response::html($this->view->render('pages/pre-launch', [
             'pageTitle'             => 'Coming Soon | Faith & Fitness Rally Lagos',
             'whatsappSupportNumber' => $this->config->get('app.contact.whatsapp_support_number'),
+            'isAdminPreview'        => $isAdmin && (($settings['sales_status'] ?? 'open') !== 'pre_launch'),
         ], 'layouts/public'));
     }
 

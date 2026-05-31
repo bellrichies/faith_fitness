@@ -29,7 +29,7 @@ $role    = $adminRole ?? 'checkin_staff';
 <!-- Export link -->
 <?php if (in_array($role, ['super_admin','event_manager','checkin_staff'], true)): ?>
 <div class="mb-4 flex justify-end">
-    <a href="/admin/export/registrations.csv?<?= http_build_query(array_filter($filters ?? [])) ?>"
+    <a href="/admin/export/registrations?<?= http_build_query(array_filter($filters ?? [])) ?>"
        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50 transition">
         ↓ Export CSV
     </a>
@@ -90,16 +90,4 @@ $role    = $adminRole ?? 'checkin_staff';
 </div>
 
 <!-- Pagination -->
-<?php if ($pages > 1): ?>
-<div class="mt-4 flex items-center justify-between text-sm">
-    <p class="text-slate-500">Showing <?= e(number_format((int)count($items ?? []))) ?> of <?= e(number_format($total)) ?> results</p>
-    <div class="flex gap-1">
-        <?php for ($p = 1; $p <= min($pages, 10); $p++): ?>
-        <a href="?<?= http_build_query(array_merge($filters ?? [], ['page' => $p])) ?>"
-           class="rounded-lg px-3 py-1.5 font-semibold transition <?= $p === ($page ?? 1) ? 'bg-[#0f3d2e] text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50' ?>">
-            <?= $p ?>
-        </a>
-        <?php endfor; ?>
-    </div>
-</div>
-<?php endif; ?>
+<?php include __DIR__ . '/../partials/pagination.php'; ?>

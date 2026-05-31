@@ -1,4 +1,9 @@
 <!-- Pre-launch lead capture page -->
+<?php if (! empty($isAdminPreview)): ?>
+<div class="bg-[#F59E0B] text-[#0A0A0A] text-center text-sm font-semibold py-2 px-4">
+    Admin preview — this page is only public when Sales Status is set to “Pre Launch”.
+</div>
+<?php endif; ?>
 <section class="relative flex min-h-[calc(100vh-70px)] items-center justify-center overflow-hidden bg-[#0A0A0A] py-16">
     <!-- Decorative orbs -->
     <div class="absolute top-1/4 -right-20 h-72 w-72 rounded-full bg-[#22C55E]/10 blur-3xl" aria-hidden="true"></div>

@@ -21,9 +21,11 @@
         <section class="mb-8">
             <h2 class="text-xl font-black text-[#17211f] mb-3">1. Who We Are</h2>
             <p>
-                Faith &amp; Fitness Rally Lagos (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;) operates the event registration
-                platform at <strong>[PENDING: domain name]</strong>. This Privacy Policy explains how we collect, use, and protect
-                your personal information in accordance with the Nigeria Data Protection Regulation (NDPR) and applicable data protection law.
+                The Faith &amp; Fitness Rally Lagos event and this registration platform are operated by
+                <strong><?= e(company_name()) ?></strong> (Registered Business No. <strong><?= e(company_reg()) ?></strong>),
+                referred to as &ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us.&rdquo;
+                This Privacy Policy explains how we collect, use, and protect your personal information in accordance
+                with the Nigeria Data Protection Regulation (NDPR) and applicable data protection law.
             </p>
         </section>
 
@@ -82,7 +84,7 @@
                 We do not sell your personal information. We may share your data with:
             </p>
             <ul class="mt-3 space-y-1 list-disc pl-6">
-                <li><strong>Paystack</strong> (or Flutterwave): Our payment processors, who handle payment transactions securely. Their privacy policies govern their data handling.</li>
+                <li><strong>Paystack</strong>: Our payment processor, who handles payment transactions securely. Their privacy policy governs their data handling.</li>
                 <li><strong>Email service providers:</strong> To send transactional emails on our behalf.</li>
                 <li><strong>Event staff:</strong> Limited to the information necessary for event operations (check-in staff have restricted access).</li>
             </ul>

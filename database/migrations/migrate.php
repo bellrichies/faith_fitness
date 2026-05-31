@@ -35,6 +35,17 @@ try {
     exit(1);
 }
 
+// Track applied migrations so re-runs are idempotent and ALTER migrations are safe.
+$pdo->exec(
+    'CREATE TABLE IF NOT EXISTS schema_migrations (
+        migration VARCHAR(191) NOT NULL PRIMARY KEY,
+        applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+);
+
+$applied = $pdo->query('SELECT migration FROM schema_migrations')->fetchAll(PDO::FETCH_COLUMN);
+$applied = array_flip($applied);
+
 $migrationDir = __DIR__;
 $sqlFiles     = glob($migrationDir . '/[0-9]*.sql');
 sort($sqlFiles);
@@ -45,11 +56,19 @@ if (empty($sqlFiles)) {
 }
 
 echo "Running migrations...\n";
-$ran = 0;
+$ran     = 0;
+$skipped = 0;
+$record  = $pdo->prepare('INSERT INTO schema_migrations (migration) VALUES (?)');
 
 foreach ($sqlFiles as $file) {
     $name = basename($file);
-    $sql  = file_get_contents($file);
+
+    if (isset($applied[$name])) {
+        $skipped++;
+        continue;
+    }
+
+    $sql = file_get_contents($file);
 
     if ($sql === false) {
         echo "  [SKIP] Cannot read {$name}\n";
@@ -58,6 +77,7 @@ foreach ($sqlFiles as $file) {
 
     try {
         $pdo->exec($sql);
+        $record->execute([$name]);
         echo "  [OK]   {$name}\n";
         $ran++;
     } catch (\PDOException $e) {
@@ -66,4 +86,4 @@ foreach ($sqlFiles as $file) {
     }
 }
 
-echo "Done. {$ran} migration(s) applied.\n";
+echo "Done. {$ran} migration(s) applied, {$skipped} already up to date.\n";

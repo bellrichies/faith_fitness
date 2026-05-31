@@ -46,4 +46,4 @@
         </tbody>
     </table>
 </div>
-<p class="mt-3 text-sm text-slate-400">Total: <?= number_format($total ?? 0) ?> events</p>
+<?php include __DIR__ . '/../partials/pagination.php'; ?>

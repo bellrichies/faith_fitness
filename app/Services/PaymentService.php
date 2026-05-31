@@ -42,6 +42,10 @@ final class PaymentService
             throw new \RuntimeException('This registration cannot be paid.');
         }
 
+        // Supersede any earlier un-completed attempts so we never accumulate
+        // duplicate pending rows for the same registration.
+        $this->paymentRepo->abandonPendingForRegistration((int) $registration['id']);
+
         $reference = $this->generateReference();
         $gateway   = $this->config->get('payment.default', 'paystack');
 
@@ -71,17 +75,21 @@ final class PaymentService
         );
 
         $result = $this->gateway->initializePayment($initData);
-
         if ($result->success) {
+            $this->logger->info('Payment initialized successfully.', [
+                'reference' => $reference,
+                'reg_code'  => $registrationCode,
+            ]);
             $this->paymentRepo->updateAuthorizationUrl($paymentId, $result->authorizationUrl);
+            
             // Move registration to payment_processing
             $this->registrationRepo->updateStatus((int) $registration['id'], 'payment_processing');
         } else {
             $this->paymentRepo->markFailed($paymentId, ['error' => $result->errorMessage]);
             $this->logger->error('Payment initialization failed.', [
-                'reference'   => $reference,
-                'error'       => $result->errorMessage,
-                'reg_code'    => $registrationCode,
+                'reference' => $reference,
+                'error'     => $result->errorMessage,
+                'reg_code'  => $registrationCode,
             ]);
         }
 

@@ -75,6 +75,19 @@ final class PaymentRepository extends BaseRepository
         );
     }
 
+    /**
+     * Mark any still-pending payment attempts for a registration as abandoned.
+     * Called before starting a fresh attempt so the table never accumulates
+     * duplicate pending rows for the same registration.
+     */
+    public function abandonPendingForRegistration(int $registrationId): int
+    {
+        return $this->db->affectingStatement(
+            "UPDATE payments SET status = 'abandoned', updated_at = NOW() WHERE registration_id = ? AND status = 'pending'",
+            [$registrationId]
+        );
+    }
+
     public function referenceExists(string $reference): bool
     {
         return $this->db->selectOne(

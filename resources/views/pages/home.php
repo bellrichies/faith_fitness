@@ -74,6 +74,22 @@ $premiumBenefits = pkgBenefits($premiumPass, ['All Regular Pass benefits','Prior
                     Become a Sponsor
                 </a>
             </div>
+
+            <!-- Hero trust signal -->
+            <div class="fade-up d3 mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 justify-center lg:justify-start text-xs text-white/55">
+                <span class="inline-flex items-center gap-1.5">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 5-3.5 7.5-8.5 9.5C7.5 19.5 4 17 4 12V6l8-3 8 3z"/></svg>
+                    Organised by <span class="font-semibold text-white/80"><?= e(company_name()) ?></span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                    Secure Paystack payments
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                    Registered Business <span class="font-mono text-white/75">RC <?= e(company_reg()) ?></span>
+                </span>
+            </div>
         </div>
     </div>
 
@@ -109,6 +125,29 @@ $premiumBenefits = pkgBenefits($premiumPass, ['All Regular Pass benefits','Prior
                 <p class="mt-3 text-[#6B7280] leading-relaxed"><?= e($card['body']) ?></p>
             </article>
             <?php endforeach; ?>
+        </div>
+
+        <!-- Operated-by credibility band -->
+        <div class="mt-14 fade-up">
+            <div class="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+                    <div class="flex items-center gap-4">
+                        <span class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-[#0A0A0A]" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                        </span>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-widest text-[#22C55E]">Brought to you by</p>
+                            <p class="text-lg font-bold text-[#111] font-display"><?= e(company_name()) ?></p>
+                            <p class="text-sm text-[#6B7280]">Registered Business No. <span class="font-mono font-semibold text-[#374151]"><?= e(company_reg()) ?></span></p>
+                        </div>
+                    </div>
+                    <div class="hidden sm:block h-14 w-px bg-[#E5E7EB]"></div>
+                    <p class="flex-1 text-sm leading-relaxed text-[#6B7280] text-center sm:text-left">
+                        This event is organised and operated by <strong class="text-[#374151]"><?= e(company_name()) ?></strong>, a registered fitness and wellness organisation.
+                        Your registration and payment are handled securely and backed by a legitimate business entity.
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 </section>

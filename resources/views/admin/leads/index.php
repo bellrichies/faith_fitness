@@ -6,7 +6,7 @@
         <button type="submit" class="rounded-xl bg-[#0f3d2e] px-4 py-2 text-sm font-bold text-white hover:bg-[#166b51] transition">Filter</button>
         <a href="/admin/leads" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Clear</a>
     </form>
-    <a href="/admin/leads/export.csv?<?= http_build_query(array_filter($filters ?? [])) ?>"
+    <a href="/admin/leads/export?<?= http_build_query(array_filter($filters ?? [])) ?>"
        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-50 transition ml-auto">
         ↓ Export CSV
     </a>
@@ -38,4 +38,4 @@
         </tbody>
     </table>
 </div>
-<p class="mt-3 text-sm text-slate-400">Total: <?= number_format($total ?? 0) ?> leads</p>
+<?php include __DIR__ . '/../partials/pagination.php'; ?>

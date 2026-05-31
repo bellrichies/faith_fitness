@@ -38,27 +38,6 @@ final class PaymentWebhookController
         return Response::json(['status' => 'ok']);
     }
 
-    /** POST /payment/webhook/flutterwave */
-    public function flutterwave(Request $request): Response
-    {
-        $rawBody = $request->rawBody();
-        $headers = $this->normalizeHeaders($request);
-
-        try {
-            $this->paymentService->handleWebhook($headers, $rawBody, 'flutterwave');
-        } catch (\RuntimeException $e) {
-            $this->logger->error('Flutterwave webhook error.', ['error' => $e->getMessage()]);
-
-            return Response::json(['error' => 'Webhook rejected.'], 401);
-        } catch (\Throwable $e) {
-            $this->logger->error('Flutterwave webhook processing error.', ['error' => $e->getMessage()]);
-
-            return Response::json(['error' => 'Internal error.'], 500);
-        }
-
-        return Response::json(['status' => 'ok']);
-    }
-
     /**
      * @return array<string, string>
      */

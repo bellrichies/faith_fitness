@@ -38,7 +38,8 @@ final class RegistrationController
             'date_to'   => $request->input('date_to', ''),
         ];
         $page    = max(1, (int) $request->input('page', 1));
-        $result  = $this->registrationRepo->list($filters, $page, 20);
+        $perPage = per_page($request->input('per_page', 20), 20);
+        $result  = $this->registrationRepo->list($filters, $page, $perPage);
 
         return Response::html($this->view->render('admin/registrations/index', [
             'pageTitle'   => 'Registrations | Admin',
@@ -46,7 +47,7 @@ final class RegistrationController
             'items'       => $result['items'],
             'total'       => $result['total'],
             'page'        => $page,
-            'perPage'     => 20,
+            'perPage'     => $perPage,
             'filters'     => $filters,
             'packages'    => $this->ticketRepo->all(),
         ], 'layouts/admin'));

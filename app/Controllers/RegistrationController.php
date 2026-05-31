@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FaithFitness\Controllers;
 
 use FaithFitness\Repositories\EventSettingsRepository;
+use FaithFitness\Repositories\PaymentRepository;
 use FaithFitness\Repositories\RegistrationRepository;
 use FaithFitness\Repositories\TicketPackageRepository;
 use FaithFitness\Services\RegistrationService;
@@ -24,6 +25,7 @@ final class RegistrationController
         private readonly Database                    $db,
         private readonly RegistrationService         $registrationService,
         private readonly RegistrationRepository      $registrationRepo,
+        private readonly PaymentRepository           $paymentRepo,
         private readonly TicketPackageRepository     $ticketRepo,
         private readonly EventSettingsRepository     $settingsRepo,
         private readonly RegistrationRequestValidator $validator,
@@ -67,114 +69,113 @@ final class RegistrationController
         $data   = $request->all();
         $errors = $this->validator->validate($data);
 
-        // Always run server-side duplicate check
-        $dupeResult = $this->registrationService->checkDuplicate(
-            $data['email'] ?? '',
-            $data['phone'] ?? ''
-        );
-
-        $hasDuplicate = $dupeResult['email'] || $dupeResult['phone'];
-        $confirmed    = filter_var($data['duplicate_confirmed'] ?? false, FILTER_VALIDATE_BOOLEAN);
-
-        if ($hasDuplicate && ! $confirmed) {
-            $dupeMsg = [];
-            if ($dupeResult['email']) {
-                $dupeMsg[] = "email ({$data['email']})";
-            }
-            if ($dupeResult['phone']) {
-                $dupeMsg[] = "phone number ({$data['phone']})";
-            }
-
-            if ($request->wantsJson()) {
-                return Response::json([
-                    'success'   => false,
-                    'duplicate' => true,
-                    'message'   => 'A registration already exists with this ' . implode(' and ', $dupeMsg) . '.',
-                    'existing'  => [
-                        'code' => $dupeResult['email']['registration_code'] ?? $dupeResult['phone']['registration_code'] ?? null,
-                    ],
-                ], 409);
-            }
-
-            $this->session->set('_old_input', $data);
-            $this->session->set('_duplicate_warning', [
-                'message' => 'A registration already exists with this ' . implode(' and ', $dupeMsg) . '. Click confirm below to continue.',
-                'code'    => $dupeResult['email']['registration_code'] ?? $dupeResult['phone']['registration_code'] ?? null,
-            ]);
-
-            return Response::redirect('/register');
-        }
-
         if (! empty($errors)) {
-            if ($request->wantsJson()) {
-                return Response::json(['success' => false, 'message' => 'Please correct the highlighted fields.', 'errors' => $errors], 422);
-            }
-
-            $this->session->set('_old_input', $data);
-            $this->session->set('_errors', $errors);
-
-            return Response::redirect('/register');
+            return $this->failValidation($request, $data, $errors);
         }
 
-        // Verify package is active
         $package = $this->ticketRepo->find((int) ($data['ticket_package_id'] ?? 0));
 
         if (! $package || ! $package['is_active']) {
             $errors['ticket_package_id'] = ['The selected ticket package is not available.'];
 
-            if ($request->wantsJson()) {
-                return Response::json(['success' => false, 'message' => 'Please correct the highlighted fields.', 'errors' => $errors], 422);
-            }
-
-            $this->session->set('_old_input', $data);
-            $this->session->set('_errors', $errors);
-
-            return Response::redirect('/register');
+            return $this->failValidation($request, $data, $errors);
         }
 
         try {
-            $result = $this->registrationService->create($data);
-            $code   = $result['registration']['registration_code'];
+            $result       = $this->registrationService->createOrResume($data);
+            $outcome      = $result['outcome'];
+            $registration = $result['registration'];
+            $code         = $registration['registration_code'];
 
+            // Already has a confirmed payment — do not create a duplicate and do
+            // not expose the existing code/details (passwordless = email is not proof
+            // of ownership). Steer the applicant to recover via email/support.
+            if ($outcome === 'blocked') {
+                $msg = 'You are already registered with this email or phone, and your payment is confirmed. '
+                     . 'Please check your inbox for your registration code, or contact support if you need help.';
+
+                if ($request->wantsJson()) {
+                    return Response::json(['success' => false, 'already_registered' => true, 'message' => $msg], 409);
+                }
+
+                $this->session->set('_register_notice', ['type' => 'blocked', 'message' => $msg]);
+                $this->session->set('_old_input', ['email' => $data['email'] ?? '', 'phone' => $data['phone'] ?? '']);
+
+                return Response::redirect('/register');
+            }
+
+            // created or resumed → proceed to payment with the (single) record.
             $this->session->forget('_old_input');
             $this->session->forget('_errors');
-            $this->session->forget('_duplicate_warning');
+            $this->session->forget('_register_notice');
+
+            if ($outcome === 'resumed') {
+                $this->session->set('_payment_notice', 'We found your existing registration and restored it — just complete your payment below.');
+            }
 
             if ($request->wantsJson()) {
                 return Response::json([
-                    'success'   => true,
-                    'message'   => 'Registration created successfully.',
-                    'data'      => ['registration_code' => $code, 'redirect' => url('/payment/' . $code)],
+                    'success' => true,
+                    'outcome' => $outcome,
+                    'message' => $outcome === 'resumed' ? 'Existing registration restored.' : 'Registration created successfully.',
+                    'data'    => ['registration_code' => $code, 'redirect' => url('/payment/' . $code)],
                 ]);
             }
 
             return Response::redirect('/payment/' . $code);
-        } catch (\Throwable $e) {
+        } catch (\RuntimeException $e) {
+            // Business rule failure (e.g. package unavailable).
             if ($request->wantsJson()) {
-                return Response::json(['success' => false, 'message' => 'Registration failed. Please try again.'], 500);
+                return Response::json(['success' => false, 'message' => $e->getMessage()], 422);
             }
 
             $this->session->set('_old_input', $data);
             $this->session->set('_errors', ['general' => [$e->getMessage()]]);
 
             return Response::redirect('/register');
+        } catch (\Throwable $e) {
+            if ($request->wantsJson()) {
+                return Response::json(['success' => false, 'message' => 'Registration failed. Please try again.'], 500);
+            }
+
+            $this->session->set('_old_input', $data);
+            $this->session->set('_errors', ['general' => ['Registration failed. Please try again.']]);
+
+            return Response::redirect('/register');
         }
+    }
+
+    /**
+     * @param array<string,mixed>        $data
+     * @param array<string,array<string>> $errors
+     */
+    private function failValidation(Request $request, array $data, array $errors): Response
+    {
+        if ($request->wantsJson()) {
+            return Response::json(['success' => false, 'message' => 'Please correct the highlighted fields.', 'errors' => $errors], 422);
+        }
+
+        $this->session->set('_old_input', $data);
+        $this->session->set('_errors', $errors);
+
+        return Response::redirect('/register');
     }
 
     /** POST /register/check-duplicate */
     public function checkDuplicate(Request $request): Response
     {
-        $email  = strtolower(trim($request->input('email', '')));
-        $phone  = trim($request->input('phone', ''));
-        $result = $this->registrationService->checkDuplicate($email, $phone);
+        $email = strtolower(trim((string) $request->input('email', '')));
+        $phone = trim((string) $request->input('phone', ''));
 
-        $hasDupe = $result['email'] || $result['phone'];
+        $inspection = $this->registrationService->inspect($email, $phone);
 
+        // Do NOT leak the registration code here — email/phone is not proof of
+        // ownership. The frontend only needs to know whether to show a resume
+        // hint (unpaid) or an "already registered" notice (paid).
         return Response::json([
-            'duplicate' => $hasDupe,
-            'email'     => $result['email'] !== null,
-            'phone'     => $result['phone'] !== null,
-            'code'      => $hasDupe ? ($result['email']['registration_code'] ?? $result['phone']['registration_code'] ?? null) : null,
+            'exists'  => $inspection['exists'],
+            'outcome' => $inspection['outcome'], // none | resumable | blocked
+            'matched' => $inspection['matched'],
         ]);
     }
 
@@ -189,13 +190,26 @@ final class RegistrationController
 
         $settings = $this->settingsRepo->first() ?? [];
 
+        $isPaid = in_array($registration['status'], ['paid', 'checked_in'], true);
+
         // Only show WhatsApp community link for paid/checked_in attendees
-        $showWhatsAppCommunity = in_array($registration['status'], ['paid', 'checked_in'], true)
-            && ! empty($settings['whatsapp_group_url']);
+        $showWhatsAppCommunity = $isPaid && ! empty($settings['whatsapp_group_url']);
+
+        // Surface the successful transaction's reference and paid-at timestamp.
+        $payment   = $this->paymentRepo->findLatestForRegistration((int) $registration['id']);
+        $paidAt    = ($payment && ($payment['status'] ?? '') === 'success' && ! empty($payment['paid_at']))
+            ? date('M j, Y · g:i A', strtotime((string) $payment['paid_at']))
+            : null;
+        $reference = ($payment && ($payment['status'] ?? '') === 'success')
+            ? (string) ($payment['reference'] ?? '')
+            : '';
 
         return Response::html($this->view->render('pages/registration/success', [
             'pageTitle'             => 'Registration Confirmed | Faith & Fitness Rally Lagos',
             'registration'          => $registration,
+            'isPaid'                => $isPaid,
+            'transactionReference'  => $reference,
+            'paymentDate'           => $paidAt,
             'showWhatsAppCommunity' => $showWhatsAppCommunity,
             'whatsappGroupUrl'      => $showWhatsAppCommunity ? $settings['whatsapp_group_url'] : null,
             'eventDate'             => ! empty($settings['event_date']) ? date('l, F j, Y', strtotime($settings['event_date'])) : null,

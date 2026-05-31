@@ -74,10 +74,47 @@ if (! function_exists('asset')) {
 if (! function_exists('url')) {
     function url(string $path = ''): string
     {
+        $path    = '/' . ltrim($path, '/');
         $baseUrl = rtrim((string) env('APP_URL', ''), '/');
-        $path = '/' . ltrim($path, '/');
+
+        // In local development the built-in server may run on any port
+        // (e.g. `php -S localhost:8002`). Prefer the actual request host so
+        // generated links — and the Paystack callback URL — always match the
+        // running server instead of a stale APP_URL. Production keeps using the
+        // canonical APP_URL, which is also safe against Host-header injection.
+        if (env('APP_ENV', 'production') === 'local' && ! empty($_SERVER['HTTP_HOST'])) {
+            $isHttps = (! empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+                || (($_SERVER['SERVER_PORT'] ?? null) == 443);
+            $baseUrl = ($isHttps ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'];
+        }
 
         return $baseUrl === '' ? $path : $baseUrl . $path;
+    }
+}
+
+if (! function_exists('per_page')) {
+    /**
+     * Normalize a per-page request value to an allowed, capped option.
+     */
+    function per_page(mixed $raw, int $default = 20, array $allowed = [10, 20, 50, 100]): int
+    {
+        $value = (int) $raw;
+
+        return in_array($value, $allowed, true) ? $value : $default;
+    }
+}
+
+if (! function_exists('company_name')) {
+    function company_name(): string
+    {
+        return (string) env('COMPANY_NAME', 'TomNash Fitness Hub');
+    }
+}
+
+if (! function_exists('company_reg')) {
+    function company_reg(): string
+    {
+        return (string) env('COMPANY_REG_NUMBER', '9578101');
     }
 }
 

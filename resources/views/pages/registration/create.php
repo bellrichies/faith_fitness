@@ -33,21 +33,26 @@ function inpCls(array $errors, string $field): string { return 'inp' . (hasErr($
         <?php endif; ?>
     </div>
 
-    <!-- Duplicate warning from server -->
-    <?php if (! empty($_SESSION['_duplicate_warning'])): ?>
+    <!-- "Already registered" notice from server (blocked: applicant already paid) -->
+    <?php if (! empty($_SESSION['_register_notice'])): ?>
     <div class="card mb-6 p-5 border-l-4" style="border-left-color:#F59E0B;background:#FFFBEB" role="alert">
         <div class="flex items-start gap-3">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <div>
-                <p class="font-bold text-[#92400E] font-display">Existing Registration Found</p>
-                <p class="mt-1 text-sm text-[#92400E]/90"><?= e($_SESSION['_duplicate_warning']['message'] ?? '') ?></p>
-                <?php if (! empty($_SESSION['_duplicate_warning']['code'])): ?>
-                <p class="mt-2 text-sm text-[#92400E]">Existing code: <strong class="font-mono"><?= e($_SESSION['_duplicate_warning']['code']) ?></strong></p>
+                <p class="font-bold text-[#92400E] font-display">You're Already Registered</p>
+                <p class="mt-1 text-sm text-[#92400E]/90"><?= e($_SESSION['_register_notice']['message'] ?? '') ?></p>
+                <?php if (! empty($whatsappSupportNumber)): ?>
+                <a href="https://wa.me/<?= e($whatsappSupportNumber) ?>?text=I%20need%20help%20recovering%20my%20Faith%20%26%20Fitness%20Rally%20registration"
+                   target="_blank" rel="noopener noreferrer"
+                   class="mt-3 inline-flex items-center gap-2 rounded-pill bg-[#25D366] text-white text-xs font-bold px-4 py-2 hover:bg-[#1da554] transition-colors">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.004 2C6.477 2 2 6.477 2 12.004c0 1.776.463 3.448 1.271 4.9L2.05 21.95l5.153-1.195A9.96 9.96 0 0012.004 22C17.527 22 22 17.527 22 12.004 22 6.477 17.527 2 12.004 2z"/></svg>
+                    Contact Support
+                </a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
-    <?php unset($_SESSION['_duplicate_warning']); ?>
+    <?php unset($_SESSION['_register_notice']); ?>
     <?php endif; ?>
 
     <!-- Error summary -->
@@ -66,7 +71,6 @@ function inpCls(array $errors, string $field): string { return 'inp' . (hasErr($
           @submit="submitting = true"
           :class="shake ? 'animate-[shake_0.4s]' : ''">
         <input type="hidden" name="_csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="duplicate_confirmed" :value="dupConfirmed ? '1' : '0'">
 
         <!-- Section 1: Your Details -->
         <section class="card p-6">
@@ -93,12 +97,26 @@ function inpCls(array $errors, string $field): string { return 'inp' . (hasErr($
                     </div>
                 </div>
 
-                <!-- Live duplicate warning -->
-                <div x-show="dupWarning" x-cloak class="rounded-md border p-4" style="border-color:#FCD34D;background:#FFFBEB" role="alert">
-                    <p class="text-sm font-semibold text-[#92400E]" x-text="dupWarning"></p>
-                    <button type="button" @click="dupConfirmed=true;dupWarning=''" class="mt-2 inline-flex items-center gap-1.5 rounded-pill bg-[#F59E0B] text-white text-xs font-bold px-4 py-2 hover:bg-[#D97706] transition-colors">
-                        Continue anyway
-                    </button>
+                <!-- Live recovery hint (resumable: unpaid registration exists) -->
+                <div x-show="recovery === 'resumable'" x-cloak class="rounded-md border p-4" style="border-color:#93C5FD;background:#EFF6FF" role="status">
+                    <div class="flex items-start gap-2.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <div>
+                            <p class="text-sm font-semibold text-[#1E40AF]">You already started a registration with this <span x-text="matched"></span>.</p>
+                            <p class="mt-0.5 text-xs text-[#1E40AF]/80">No problem — just complete the form and submit, and we'll restore your existing registration so you can finish payment.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live block notice (blocked: already paid) -->
+                <div x-show="recovery === 'blocked'" x-cloak class="rounded-md border p-4" style="border-color:#FCD34D;background:#FFFBEB" role="alert">
+                    <div class="flex items-start gap-2.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <div>
+                            <p class="text-sm font-semibold text-[#92400E]">You're already registered with this <span x-text="matched"></span>.</p>
+                            <p class="mt-0.5 text-xs text-[#92400E]/80">Your payment is already confirmed. Check your inbox for your registration code, or contact support if you need help.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -247,10 +265,14 @@ function inpCls(array $errors, string $field): string { return 'inp' . (hasErr($
 <script>
 function regForm() {
     return {
-        dupWarning: '', dupConfirmed: false, submitting: false, shake: false,
+        recovery: 'none',   // none | resumable | blocked
+        matched: 'email',   // which field matched the existing record
+        submitting: false,
+        shake: false,
         ckEmail: '', ckPhone: '',
         async checkDup(type, val) {
-            if (!val || val.length < 3) return;
+            val = (val || '').trim();
+            if (val.length < 3) return;
             if (type==='email' && val===this.ckEmail) return;
             if (type==='phone' && val===this.ckPhone) return;
             if (type==='email') this.ckEmail = val; else this.ckPhone = val;
@@ -260,11 +282,12 @@ function regForm() {
                     body: JSON.stringify({ [type]: val })
                 });
                 const d = await res.json();
-                if (d.duplicate) {
-                    this.dupConfirmed = false;
-                    this.dupWarning = 'We found an existing registration with this ' + type + '. Confirm to continue with a new registration.';
-                } else if (!this.dupConfirmed) {
-                    this.dupWarning = '';
+                if (d.exists) {
+                    this.recovery = d.outcome;            // resumable | blocked
+                    this.matched  = d.matched || type;    // email | phone
+                } else {
+                    // Clear only if neither field currently flags a match.
+                    this.recovery = 'none';
                 }
             } catch(e) {}
         }

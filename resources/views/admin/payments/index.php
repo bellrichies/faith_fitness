@@ -6,11 +6,6 @@
         <option value="<?= e($s) ?>" <?= ($filters['status'] ?? '') === $s ? 'selected' : '' ?>><?= e(ucfirst($s)) ?></option>
         <?php endforeach; ?>
     </select>
-    <select name="gateway" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0f3d2e] focus:outline-none focus:ring-1 focus:ring-[#0f3d2e]">
-        <option value="">All Gateways</option>
-        <option value="paystack" <?= ($filters['gateway'] ?? '') === 'paystack' ? 'selected' : '' ?>>Paystack</option>
-        <option value="flutterwave" <?= ($filters['gateway'] ?? '') === 'flutterwave' ? 'selected' : '' ?>>Flutterwave</option>
-    </select>
     <button type="submit" class="rounded-xl bg-[#0f3d2e] px-4 py-2 text-sm font-bold text-white hover:bg-[#166b51] transition">Filter</button>
     <a href="/admin/payments" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Clear</a>
 </form>
@@ -48,6 +43,4 @@
         </tbody>
     </table>
 </div>
-<?php if (($total ?? 0) > ($perPage ?? 20)): ?>
-<p class="mt-3 text-sm text-slate-400">Showing <?= count($items ?? []) ?> of <?= number_format($total ?? 0) ?> payments</p>
-<?php endif; ?>
+<?php include __DIR__ . '/../partials/pagination.php'; ?>

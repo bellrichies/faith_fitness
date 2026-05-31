@@ -314,9 +314,27 @@
             </div>
         </div>
 
-        <div class="mt-12 pt-6 border-t border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p class="text-xs text-white/25">&copy; <?= date('Y') ?> Faith &amp; Fitness Rally Lagos. All rights reserved.</p>
-            <p class="text-[11px] text-white/25">Payments secured by Paystack</p>
+        <!-- Powered-by / registered business strip -->
+        <div class="mt-12 pt-6 border-t border-[#2A2A2A]">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#22C55E]/10 ring-1 ring-[#22C55E]/20" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                    </span>
+                    <div class="leading-tight">
+                        <p class="text-xs text-white/55">Powered by <span class="font-semibold text-white/80"><?= e(company_name()) ?></span></p>
+                        <p class="text-[11px] text-white/35">Registered Business No. <span class="font-mono tracking-wide"><?= e(company_reg()) ?></span></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 rounded-pill border border-white/10 bg-white/5 px-3 py-1.5">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                    <span class="text-[11px] font-medium text-white/50">Payments secured by Paystack</span>
+                </div>
+            </div>
+            <p class="mt-5 text-center text-xs text-white/25">
+                &copy; <?= date('Y') ?> <?= e(company_name()) ?>. All rights reserved.
+                &nbsp;&middot;&nbsp; <a href="/privacy-policy" class="hover:text-white/50 transition-colors">Privacy Policy</a>
+            </p>
         </div>
     </div>
 </footer>

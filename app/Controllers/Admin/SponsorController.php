@@ -27,15 +27,16 @@ final class SponsorController
             'status'        => $request->input('status', ''),
             'interest_type' => $request->input('interest_type', ''),
         ];
-        $page   = max(1, (int) $request->input('page', 1));
-        $result = $this->repo->list($filters, $page, 20);
+        $page    = max(1, (int) $request->input('page', 1));
+        $perPage = per_page($request->input('per_page', 20), 20);
+        $result  = $this->repo->list($filters, $page, $perPage);
 
         return Response::html($this->view->render('admin/sponsors/index', [
             'pageTitle' => 'Sponsor Enquiries | Admin',
             'items'     => $result['items'],
             'total'     => $result['total'],
             'page'      => $page,
-            'perPage'   => 20,
+            'perPage'   => $perPage,
             'filters'   => $filters,
             'adminRole' => $this->session->get('admin_role'),
         ], 'layouts/admin'));

@@ -45,6 +45,13 @@ final class PaystackGateway implements PaymentGatewayInterface
         }
 
         if (! ($response['status'] ?? false)) {
+            $this->logger->error('Paystack initialization rejected by gateway.', [
+                'reference' => $data->reference,
+                'code'      => $response['code'] ?? null,
+                'type'      => $response['type'] ?? null,
+                'message'   => $response['message'] ?? null,
+            ]);
+
             return new PaymentInitializationResult(
                 success: false,
                 reference: $data->reference,
@@ -124,6 +131,21 @@ final class PaystackGateway implements PaymentGatewayInterface
     }
 
     /**
+     * Redact personally identifiable information before logging a request payload.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function redactPayload(array $data): array
+    {
+        if (isset($data['email']) && \is_string($data['email'])) {
+            $data['email'] = preg_replace('/(?<=.).(?=.*@)/', '*', $data['email']);
+        }
+
+        return $data;
+    }
+
+    /**
      * @param array<string, mixed> $data
      * @return array<string, mixed>
      */
@@ -164,6 +186,7 @@ final class PaystackGateway implements PaymentGatewayInterface
                 'Cache-Control: no-cache',
             ],
             CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ];
 
         if ($method === 'POST') {
@@ -171,22 +194,53 @@ final class PaystackGateway implements PaymentGatewayInterface
             $options[CURLOPT_POSTFIELDS] = json_encode($data);
         }
 
+        // Log the outgoing request. Never log the secret key; redact PII from the payload.
+        $this->logger->info('Paystack request →', [
+            'method'  => $method,
+            'url'     => $url,
+            'payload' => $this->redactPayload($data),
+        ]);
+
         curl_setopt_array($curl, $options);
 
         $response   = curl_exec($curl);
         $errno      = curl_errno($curl);
         $error      = curl_error($curl);
         $httpStatus = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
 
         if ($errno !== 0 || $response === false) {
+            $this->logger->error('Paystack request transport failure.', [
+                'method'      => $method,
+                'url'         => $url,
+                'curl_errno'  => $errno,
+                'curl_error'  => $error,
+                'http_status' => $httpStatus,
+            ]);
+
             throw new \RuntimeException("Paystack API connection error ({$errno}): {$error}");
         }
 
         $decoded = json_decode((string) $response, true);
 
         if (! \is_array($decoded)) {
+            $this->logger->error('Paystack returned a non-JSON response.', [
+                'method'      => $method,
+                'url'         => $url,
+                'http_status' => $httpStatus,
+                'body'        => mb_substr((string) $response, 0, 500),
+            ]);
+
             throw new \RuntimeException("Invalid response from Paystack (HTTP {$httpStatus}).");
         }
+
+        // Log the response envelope (status flag, business code, message) for diagnostics.
+        $this->logger->info('Paystack response ←', [
+            'http_status' => $httpStatus,
+            'status'      => $decoded['status'] ?? null,
+            'code'        => $decoded['code'] ?? null,
+            'message'     => $decoded['message'] ?? null,
+        ]);
 
         // Paystack returns its own {status:false,message} envelope for business errors
         // (e.g. disabled_merchant) even with non-2xx HTTP codes. Pass the decoded body

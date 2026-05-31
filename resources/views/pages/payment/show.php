@@ -1,9 +1,11 @@
 <?php
-$reg     = $registration ?? [];
-$status  = $reg['status'] ?? 'pending_payment';
-$failed  = ! empty($_GET['payment_failed']);
-$initErr = isset($_GET['error']) ? trim((string) $_GET['error']) : '';
-$payable = in_array($status, ['pending_payment','payment_processing','failed'], true);
+$reg          = $registration ?? [];
+$status       = $reg['status'] ?? 'pending_payment';
+$failed       = ! empty($_GET['payment_failed']);
+$initErr      = isset($_GET['error']) ? trim((string) $_GET['error']) : '';
+$payable      = in_array($status, ['pending_payment','payment_processing','failed'], true);
+$resumeNotice = $_SESSION['_payment_notice'] ?? null;
+unset($_SESSION['_payment_notice']);
 ?>
 <div class="bg-[#F8F8F8] min-h-screen py-12">
 <div class="ctr max-w-4xl">
@@ -13,6 +15,15 @@ $payable = in_array($status, ['pending_payment','payment_processing','failed'], 
         <h1 class="mt-4 font-display font-bold text-[#111] tracking-tight" style="font-size:clamp(1.75rem,4vw,2.5rem)">Complete Your Payment</h1>
         <p class="mt-2 text-[#6B7280]"><?= e($eventName ?? 'Faith & Fitness Rally Lagos') ?></p>
     </div>
+
+    <?php if ($resumeNotice): ?>
+    <div class="card mb-6 p-5 border-l-4" style="border-left-color:#22C55E;background:#F0FDF4" role="status">
+        <div class="flex items-start gap-2.5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <p class="text-sm font-semibold text-[#166534]"><?= e($resumeNotice) ?></p>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <?php if ($failed): ?>
     <div class="card mb-6 p-5 border-l-4 border-l-red-500" style="background:#FEF2F2" role="alert">
@@ -80,6 +91,10 @@ $payable = in_array($status, ['pending_payment','payment_processing','failed'], 
                     <li class="flex items-start gap-2.5">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
                         <span class="text-xs text-[#6B7280]">Refunds: see our refund &amp; cancellation policy.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 border-t border-[#E5E7EB] pt-2.5 mt-0.5">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                        <span class="text-xs text-[#6B7280]">Operated by <strong class="text-[#374151]"><?= e(company_name()) ?></strong> · Reg. No. <span class="font-mono"><?= e(company_reg()) ?></span></span>
                     </li>
                 </ul>
             </div>

@@ -24,7 +24,6 @@ use FaithFitness\Services\EmailQueueService;
 use FaithFitness\Services\LeadCaptureService;
 use FaithFitness\Services\MailService;
 use FaithFitness\Services\NotificationService;
-use FaithFitness\Services\Payment\FlutterwaveGateway;
 use FaithFitness\Services\Payment\PaystackGateway;
 use FaithFitness\Services\PaymentService;
 use FaithFitness\Services\RegistrationService;
@@ -155,7 +154,7 @@ $container->singleton(RegistrationService::class, fn (Container $c): Registratio
     )
 );
 
-// Payment gateway (selected by config)
+// Payment gateway — Paystack is the sole provider.
 $container->singleton(PaystackGateway::class, fn (Container $c): PaystackGateway =>
     new PaystackGateway(
         (string) $c->get(Config::class)->get('payment.paystack.secret_key', ''),
@@ -166,22 +165,10 @@ $container->singleton(PaystackGateway::class, fn (Container $c): PaystackGateway
     )
 );
 
-$container->singleton(FlutterwaveGateway::class, fn (Container $c): FlutterwaveGateway =>
-    new FlutterwaveGateway(
-        (string) $c->get(Config::class)->get('payment.flutterwave.secret_key', ''),
-        (string) $c->get(Config::class)->get('payment.flutterwave.webhook_secret', ''),
-        $c->get(Logger::class)
-    )
+// Bind the gateway interface directly to Paystack.
+$container->singleton(\FaithFitness\Services\Payment\PaymentGatewayInterface::class, fn (Container $c) =>
+    $c->get(PaystackGateway::class)
 );
-
-// Resolve active gateway from config
-$container->singleton(\FaithFitness\Services\Payment\PaymentGatewayInterface::class, function (Container $c) {
-    $gateway = $c->get(Config::class)->get('payment.default', 'paystack');
-
-    return $gateway === 'flutterwave'
-        ? $c->get(FlutterwaveGateway::class)
-        : $c->get(PaystackGateway::class);
-});
 
 $container->singleton(PaymentService::class, fn (Container $c): PaymentService =>
     new PaymentService(

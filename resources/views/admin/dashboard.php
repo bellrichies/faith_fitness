@@ -115,7 +115,7 @@
 <!-- ── Quick actions ─────────────────────────────────────────── -->
 <div class="flex flex-wrap gap-3 mt-6">
     <a href="/admin/registrations" class="a-btn a-btn-o">All Registrations</a>
-    <a href="/admin/export/registrations.csv" class="a-btn a-btn-o">↓ Export CSV</a>
+    <a href="/admin/export/registrations" class="a-btn a-btn-o">↓ Export CSV</a>
     <?php if (in_array($role,['super_admin','event_manager'],true)): ?>
     <a href="/admin/sponsors" class="a-btn a-btn-o">Sponsor Enquiries</a>
     <a href="/admin/settings" class="a-btn a-btn-o">Event Settings</a>

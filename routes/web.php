@@ -44,13 +44,16 @@ return static function (Router $router): void {
     $router->post('/register',                   [RegistrationController::class, 'store'], [CsrfMiddleware::class]);
     $router->post('/register/check-duplicate',   [RegistrationController::class, 'checkDuplicate']);
 
-    $router->get('/payment/{registrationCode}',     [PaymentController::class, 'show']);
+    // Static payment routes MUST be registered before the dynamic
+    // /payment/{registrationCode} route — otherwise "callback"/"initialize"
+    // would be captured as a registration code and the Paystack callback
+    // would be misrouted to the (not-found) registration page → homepage.
     $router->post('/payment/initialize',            [PaymentController::class, 'initialize'], [CsrfMiddleware::class]);
     $router->get('/payment/callback',               [PaymentController::class, 'callback']);
+    $router->get('/payment/{registrationCode}',     [PaymentController::class, 'show']);
 
-    // Webhooks — no CSRF (raw body required)
-    $router->post('/payment/webhook/paystack',     [PaymentWebhookController::class, 'paystack']);
-    $router->post('/payment/webhook/flutterwave',  [PaymentWebhookController::class, 'flutterwave']);
+    // Webhook — no CSRF (raw body required)
+    $router->post('/payment/webhook/paystack', [PaymentWebhookController::class, 'paystack']);
 
     $router->get('/registration/success/{registrationCode}', [RegistrationController::class, 'success']);
 
@@ -74,6 +77,9 @@ return static function (Router $router): void {
     $router->get('/admin/registrations/{id}', [AdminRegistrationController::class, 'show'], $auth);
     $router->post('/admin/registrations/{id}/check-in', [AdminRegistrationController::class, 'checkIn'], [...$auth, CsrfMiddleware::class]);
     // Role-aware CSV (sensitive fields excluded for checkin_staff inside the controller).
+    // Extension-less URLs avoid web-server static/MultiViews handling of dotted paths;
+    // the .csv filename is set via Content-Disposition. Legacy .csv aliases kept for safety.
+    $router->get('/admin/export/registrations',     [ExportController::class, 'registrations'], $auth);
     $router->get('/admin/export/registrations.csv', [ExportController::class, 'registrations'], $auth);
 
     // Manager + super_admin only
@@ -102,6 +108,7 @@ return static function (Router $router): void {
     $router->post('/admin/media/{id}/delete', [MediaController::class, 'delete'], [...$manager, CsrfMiddleware::class]);
 
     $router->get('/admin/leads',            [AdminLeadCaptureController::class, 'index'], $manager);
+    $router->get('/admin/leads/export',     [ExportController::class, 'leads'], $manager);
     $router->get('/admin/leads/export.csv', [ExportController::class, 'leads'], $manager);
 
     $router->get('/admin/audit-logs',       [AuditLogController::class, 'index'], $manager);

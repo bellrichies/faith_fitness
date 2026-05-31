@@ -40,8 +40,14 @@
                 'Event Date'  => $eventDate ?? 'TBA',
                 'Start Time'  => $eventTime ?? 'TBA',
                 'Venue'       => $eventVenue ?? 'TBA',
-                'Status'      => 'Confirmed',
+                'Status'      => ($isPaid ?? false) ? 'Confirmed' : 'Pending Payment',
             ];
+            if (! empty($transactionReference)) {
+                $details['Transaction Ref'] = $transactionReference;
+            }
+            if (! empty($paymentDate)) {
+                $details['Paid On'] = $paymentDate;
+            }
             foreach ($details as $label => $val):
             ?>
             <div>

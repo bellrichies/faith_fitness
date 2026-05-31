@@ -25,6 +25,11 @@ return [
         'whatsapp_support_number'  => env('WHATSAPP_SUPPORT_NUMBER'),
     ],
 
+    'company' => [
+        'name'        => env('COMPANY_NAME', 'TomNash Fitness Hub'),
+        'reg_number'  => env('COMPANY_REG_NUMBER', '9578101'),
+    ],
+
     'privacy' => [
         'version' => env('PRIVACY_POLICY_VERSION', '1.0'),
     ],
