@@ -1,0 +1,7 @@
+# Application storage — never web-accessible (logs may contain PII).
+Require all denied
+
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

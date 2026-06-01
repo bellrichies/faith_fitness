@@ -1,6 +1,33 @@
+# Faith & Fitness Rally Lagos — public front controller (.htaccess)
+# Works whether this folder is the document root OR is reached via the
+# forwarding rules in the project-root .htaccess.
+
+Options -Indexes
+Options +FollowSymLinks
+AddDefaultCharset UTF-8
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Send all non-file, non-directory requests to the front controller.
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Never expose dotfiles that might land here.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Long-cache static assets.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png        "access plus 1 month"
+    ExpiresByType image/jpeg       "access plus 1 month"
+    ExpiresByType image/svg+xml    "access plus 1 month"
+    ExpiresByType image/webp       "access plus 1 month"
+    ExpiresByType text/css         "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType font/woff2       "access plus 1 month"
 </IfModule>

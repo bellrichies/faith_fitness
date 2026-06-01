@@ -1,0 +1,58 @@
+# ───────────────────────────────────────────────────────────────────────────
+# Faith & Fitness Rally Lagos — shared-hosting front controller
+#
+# This file lives in the SUBDOMAIN DOCUMENT ROOT (the folder where the whole
+# project is uploaded). Because the document root cannot be pointed at /public
+# on this host, every request is forwarded into public/ here, and direct access
+# to the application internals (.env, app/, vendor/, etc.) is blocked.
+#
+# Result: https://faithfitness.cardinapoints.com.ng/  ->  public/index.php
+# ───────────────────────────────────────────────────────────────────────────
+
+# Never list directory contents.
+Options -Indexes
+Options +FollowSymLinks
+
+# Default to UTF-8.
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ── Force HTTPS ────────────────────────────────────────────────────────
+    # Covers both direct TLS and hosts that terminate SSL at a proxy
+    # (X-Forwarded-Proto). The combined condition avoids redirect loops.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # ── Block access to sensitive files and project internals ──────────────
+    # These 403 instead of being forwarded, so source/config is never exposed.
+    RewriteRule (^|/)\.(?!well-known/)             - [F]
+    RewriteRule ^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|docker-compose\.yml|README(\.md)?)$ - [F]
+    RewriteRule ^(app|bootstrap|config|database|docs|resources|routes|storage|tests|vendor|bin|scripts|template|docker|\.github|\.git|\.vscode)(/|$) - [F]
+
+    # ── Serve real files that live inside public/ (assets, etc.) ────────────
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [L]
+
+    # ── Everything else goes to the front controller ───────────────────────
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^ public/index.php [L]
+</IfModule>
+
+# If mod_rewrite is unavailable, at least keep the obvious secrets locked.
+<IfModule !mod_rewrite.c>
+    <FilesMatch "^\.env">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Belt-and-suspenders: deny the env file regardless of rewrite state.
+<Files ".env">
+    Require all denied
+</Files>
+<Files ".env.production">
+    Require all denied
+</Files>

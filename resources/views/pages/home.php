@@ -14,88 +14,280 @@ function pkgBenefits($pkg, array $fallback): array {
 }
 $regularBenefits = pkgBenefits($regularPass, ['Access to all fitness sessions','Networking break included','Inspirational session access','Games & activities','Group photo participation']);
 $premiumBenefits = pkgBenefits($premiumPass, ['All Regular Pass benefits','Priority seating & registration','Premium event kit','VIP networking session','Exclusive community access']);
+
+/**
+ * Resolve a hero slide image. Falls back to the existing hero image until the
+ * client supplies the slide-specific artwork in public/assets/.
+ * Expected files (drop-in ready): hero-premium.jpg, hero-wellness.jpg,
+ * hero-networking.jpg, hero-speakers.jpg.
+ */
+$heroImg = function (string $file): string {
+    $rel = 'assets/' . $file;
+    return is_file(public_path($rel)) ? asset($rel) : asset('assets/faith-fitness-hero.png');
+};
+
+// Premium routes straight to the premium package on the registration flow
+// (there is no standalone checkout — registration precedes payment).
+$premiumHref = ($premiumPass['is_active'] ?? true) ? '/register?package=premium-pass' : '/register';
+
+// Slides 2–5. Slide 1 keeps the full existing hero design (rendered separately).
+$heroSlides = [
+    [
+        'img'      => $heroImg('hero-premium.png'),
+        'tint'     => 'rgba(245,158,11,0.20)',
+        'eyebrow'  => 'Premium Experience',
+        'accent'   => 'amber',
+        'title'    => 'Go Premium',
+        'lead'     => 'Upgrade your day with VIP perks crafted for those who want the complete Faith & Fitness experience.',
+        'benefits' => ['Exclusive Event T-Shirt','Priority Check-In','Premium Refreshments','VIP Seating Area','Exclusive Networking Access'],
+        'cta'      => 'Get Premium Ticket',
+        'href'     => $premiumHref,
+        'flag'     => 'Highest value',
+    ],
+    [
+        'img'      => $heroImg('hero-wellness.png'),
+        'tint'     => 'rgba(20,184,166,0.20)',
+        'eyebrow'  => 'Health & Wellness',
+        'accent'   => 'green',
+        'title'    => 'Know Your Health Status',
+        'lead'     => 'Free on-site health screening and wellness guidance — leave knowing your numbers and your next steps.',
+        'benefits' => ['Blood Pressure Check','BMI Assessment','Wellness Consultation','Lifestyle Guidance'],
+        'cta'      => 'Reserve Your Spot',
+        'href'     => '/register',
+        'flag'     => null,
+    ],
+    [
+        'img'      => $heroImg('hero-networking.png'),
+        'tint'     => 'rgba(59,130,246,0.18)',
+        'eyebrow'  => 'Networking & Community',
+        'accent'   => 'green',
+        'title'    => 'Build Meaningful Connections',
+        'lead'     => 'Meet professionals, entrepreneurs, ministers, fitness enthusiasts, and purpose-driven individuals.',
+        'benefits' => [],
+        'cta'      => 'Join The Community',
+        'href'     => '/register',
+        'flag'     => null,
+    ],
+    [
+        'img'      => $heroImg('hero-speakers.png'),
+        'tint'     => 'rgba(139,92,246,0.20)',
+        'eyebrow'  => 'Speakers & Transformation',
+        'accent'   => 'amber',
+        'title'    => 'Learn. Grow. Transform.',
+        'lead'     => 'Practical insights on faith, fitness, health, discipline, leadership, and purpose.',
+        'benefits' => [],
+        'cta'      => 'Secure Your Ticket',
+        'href'     => '/register',
+        'flag'     => null,
+    ],
+];
+$heroCount = count($heroSlides) + 1; // +1 for slide 1
 ?>
 
-<!-- ══ HERO ══════════════════════════════════════════════════════ -->
-<section class="relative min-h-[90vh] lg:min-h-screen flex items-center overflow-hidden bg-[#0A0A0A]">
-    <!-- Background image + gradient -->
-    <div class="absolute inset-0" aria-hidden="true">
-        <img src="<?= e(asset('assets/faith-fitness-hero.png')) ?>" alt="" class="h-full w-full object-cover opacity-55" fetchpriority="high">
-        <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(10,10,10,0.92) 0%,rgba(10,10,10,0.55) 55%,rgba(10,10,10,0.75) 100%)"></div>
-        <div class="absolute inset-0" style="background:radial-gradient(circle at 80% 20%,rgba(34,197,94,0.12),transparent 45%)"></div>
-    </div>
+<!-- ══ HERO SLIDER ═══════════════════════════════════════════════ -->
+<style>
+    /* Hero carousel — cross-fade between stacked slides (each keeps its own background) */
+    .hero-slider { position: relative; overflow: hidden; }
+    .hero-track { position: relative; min-height: 90vh; }
+    @media (min-width: 1024px) { .hero-track { min-height: 100vh; } }
+    .hero-slide {
+        position: absolute; inset: 0; display: flex; align-items: center;
+        opacity: 0; visibility: hidden; z-index: 1;
+        transition: opacity .7s ease, visibility .7s ease;
+    }
+    .hero-slide.is-active { opacity: 1; visibility: visible; z-index: 2; }
+    /* Entrance animation re-runs each time a slide becomes active */
+    .hero-anim { opacity: 0; transform: translateY(22px); }
+    .hero-slide.is-active .hero-anim { animation: heroIn .6s ease forwards; }
+    .hero-slide.is-active .hero-anim.ha1 { animation-delay: .10s; }
+    .hero-slide.is-active .hero-anim.ha2 { animation-delay: .20s; }
+    .hero-slide.is-active .hero-anim.ha3 { animation-delay: .32s; }
+    .hero-slide.is-active .hero-anim.ha4 { animation-delay: .44s; }
+    @keyframes heroIn { to { opacity: 1; transform: none; } }
+    .hero-dot {
+        height: 9px; width: 9px; border-radius: 9999px; padding: 0;
+        background: rgba(255,255,255,.35); border: none; cursor: pointer;
+        transition: all var(--t);
+    }
+    .hero-dot:hover { background: rgba(255,255,255,.6); }
+    .hero-dot[aria-current="true"] { width: 30px; background: var(--p); }
+    /* Amber CTA for the high-value Premium slide */
+    .btn-accent { background: var(--a); color: #000; }
+    .btn-accent:hover { background: var(--a-dk, #D97706); transform: translateY(-1px); box-shadow: 0 0 40px rgba(245,158,11,.28); }
+    @media (prefers-reduced-motion: reduce) {
+        .hero-slide { transition: none; }
+        .hero-anim { opacity: 1; transform: none; }
+        .hero-slide.is-active .hero-anim { animation: none; }
+    }
+</style>
 
-    <!-- Decorative blurred orbs -->
-    <div class="absolute top-1/4 -right-20 h-72 w-72 rounded-full bg-[#22C55E]/10 blur-3xl" aria-hidden="true"></div>
-    <div class="absolute bottom-0 left-10 h-64 w-64 rounded-full bg-[#F59E0B]/8 blur-3xl" aria-hidden="true"></div>
+<section class="hero-slider overflow-hidden bg-[#0A0A0A] text-white"
+    x-data="heroSlider(<?= $heroCount ?>)" x-init="init()"
+    @mouseenter="pause()" @mouseleave="resume()"
+    @focusin="pause()" @focusout="resume()"
+    @keydown.arrow-left.prevent="prev()" @keydown.arrow-right.prevent="next()"
+    role="region" aria-roledescription="carousel"
+    aria-label="Faith &amp; Fitness highlights">
 
-    <div class="ctr relative z-10 py-20">
-        <div class="max-w-3xl text-center lg:text-left mx-auto lg:mx-0">
-            <span class="mlabel mlabel-p fade-up">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
-                Lagos &middot; 2026
-            </span>
+    <!-- Live region announcer (screen readers) -->
+    <p class="sr-only" aria-live="polite" x-text="'Slide '+(active+1)+' of '+count"></p>
 
-            <h1 class="fade-up d1 mt-6 font-display font-extrabold text-white leading-[0.95] tracking-tight"
-                style="font-size:clamp(2.75rem,8vw,5rem)">
-                Faith.<br>
-                Fitness.<br>
-                <span class="tg">Community.</span>
-            </h1>
+    <!-- ── Slide stack: cross-fade between slides (each keeps its own background) ── -->
+    <div class="hero-track">
 
-            <p class="fade-up d2 mt-6 text-lg sm:text-xl text-white/75 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                Strengthen your body. Renew your spirit. Connect with purpose at Lagos's most energising community rally.
-            </p>
+    <!-- ── Slide 1 — Event Experience (original hero design) ───────── -->
+    <div class="hero-slide" :class="active===0 && 'is-active'" :inert="active!==0"
+        role="group" aria-roledescription="slide" aria-label="1 of <?= $heroCount ?>: Faith Meets Fitness">
+        <div class="absolute inset-0" aria-hidden="true">
+            <img src="<?= e(asset('assets/faith-fitness-hero.png')) ?>" alt="" class="h-full w-full object-cover opacity-55" fetchpriority="high" width="1600" height="900">
+            <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(10,10,10,0.92) 0%,rgba(10,10,10,0.55) 55%,rgba(10,10,10,0.75) 100%)"></div>
+            <div class="absolute inset-0" style="background:radial-gradient(circle at 80% 20%,rgba(34,197,94,0.12),transparent 45%)"></div>
+        </div>
+        <div class="absolute top-1/4 -right-20 h-72 w-72 rounded-full bg-[#22C55E]/10 blur-3xl" aria-hidden="true"></div>
+        <div class="absolute bottom-0 left-10 h-64 w-64 rounded-full bg-[#F59E0B]/8 blur-3xl" aria-hidden="true"></div>
 
-            <!-- Event info strip -->
-            <div class="fade-up d2 mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
-                <?php
-                $infoItems = [
-                    ['icon' => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 'val' => $eventDate ?? 'Date TBA'],
-                    ['icon' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 'val' => $eventTime ?? 'Time TBA'],
-                    ['icon' => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>', 'val' => $eventVenue ?? 'Venue TBA'],
-                ];
-                foreach ($infoItems as $item):
-                ?>
-                <div class="flex items-center gap-2 rounded-pill bg-white/8 backdrop-blur border border-white/12 px-4 py-2 text-sm text-white/85">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $item['icon'] ?></svg>
-                    <span class="font-medium"><?= e($item['val']) ?></span>
+        <div class="ctr relative z-10 py-20">
+            <div class="max-w-3xl text-center lg:text-left mx-auto lg:mx-0">
+                <span class="mlabel mlabel-p hero-anim ha1">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                    Lagos &middot; 2026
+                </span>
+
+                <h1 class="hero-anim ha1 mt-6 font-display font-extrabold text-white leading-[0.95] tracking-tight"
+                    style="font-size:clamp(2.75rem,8vw,5rem)">
+                    Faith.<br>
+                    Fitness.<br>
+                    <span class="tg">Community.</span>
+                </h1>
+
+                <p class="hero-anim ha2 mt-6 text-lg sm:text-xl text-white/75 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    A transformational experience combining faith, fitness, wellness, networking, and personal growth.
+                </p>
+
+                <!-- Event info strip -->
+                <div class="hero-anim ha2 mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
+                    <?php
+                    $infoItems = [
+                        ['icon' => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 'val' => $eventDate ?? 'Date TBA'],
+                        ['icon' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 'val' => $eventTime ?? 'Time TBA'],
+                        ['icon' => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>', 'val' => $eventVenue ?? 'Venue TBA'],
+                    ];
+                    foreach ($infoItems as $item):
+                    ?>
+                    <div class="flex items-center gap-2 rounded-pill bg-white/8 backdrop-blur border border-white/12 px-4 py-2 text-sm text-white/85">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $item['icon'] ?></svg>
+                        <span class="font-medium"><?= e($item['val']) ?></span>
+                    </div>
+                    <?php endforeach; ?>
                 </div>
-                <?php endforeach; ?>
-            </div>
 
-            <!-- CTAs -->
-            <div class="fade-up d3 mt-10 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-                <a href="/register" class="btn btn-primary btn-lg pulse" data-analytics="register-cta-click">
-                    Register Now
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </a>
-                <a href="#sponsor" class="btn btn-outline-white btn-lg" data-analytics="sponsor-cta-click">
-                    Become a Sponsor
-                </a>
-            </div>
+                <!-- CTAs -->
+                <div class="hero-anim ha3 mt-10 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+                    <a href="/register" class="btn btn-primary btn-lg pulse" data-analytics="register-cta-click">
+                        Register Now
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="#sponsor" class="btn btn-outline-white btn-lg" data-analytics="sponsor-cta-click">
+                        Become a Sponsor
+                    </a>
+                </div>
 
-            <!-- Hero trust signal -->
-            <div class="fade-up d3 mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 justify-center lg:justify-start text-xs text-white/55">
-                <span class="inline-flex items-center gap-1.5">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 5-3.5 7.5-8.5 9.5C7.5 19.5 4 17 4 12V6l8-3 8 3z"/></svg>
-                    Organised by <span class="font-semibold text-white/80"><?= e(company_name()) ?></span>
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                    Secure Paystack payments
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
-                    Registered Business <span class="font-mono text-white/75">RC <?= e(company_reg()) ?></span>
-                </span>
+                <!-- Hero trust signal -->
+                <div class="hero-anim ha3 mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 justify-center lg:justify-start text-xs text-white/55">
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 5-3.5 7.5-8.5 9.5C7.5 19.5 4 17 4 12V6l8-3 8 3z"/></svg>
+                        Organised by <span class="font-semibold text-white/80"><?= e(company_name()) ?></span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                        Secure Paystack payments
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                        Registered Business <span class="font-mono text-white/75">RC <?= e(company_reg()) ?></span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Scroll cue -->
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/30" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-bounce"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+    <!-- ── Slides 2–5 ──────────────────────────────────────────────── -->
+    <?php foreach ($heroSlides as $idx => $s):
+        $n = $idx + 2; // human slide number (slide 1 is the original)
+        $isAmber = $s['accent'] === 'amber';
+        $accentHex = $isAmber ? '#F59E0B' : '#22C55E';
+        $glow = $isAmber ? 'rgba(245,158,11,0.14)' : 'rgba(34,197,94,0.14)';
+        $btnClass = $isAmber ? 'btn-accent' : 'btn-primary';
+    ?>
+    <div class="hero-slide" :class="active===<?= $idx + 1 ?> && 'is-active'" :inert="active!==<?= $idx + 1 ?>"
+        role="group" aria-roledescription="slide" aria-label="<?= $n ?> of <?= $heroCount ?>: <?= e($s['title']) ?>">
+        <div class="absolute inset-0" aria-hidden="true">
+            <img src="<?= e($s['img']) ?>" alt="" class="h-full w-full object-cover opacity-50" loading="lazy" width="1600" height="900">
+            <!-- Distinct colour cast per slide so motion reads before the real photos land -->
+            <div class="absolute inset-0" style="background:<?= $s['tint'] ?>;mix-blend-mode:overlay"></div>
+            <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(10,10,10,0.93) 0%,rgba(10,10,10,0.6) 55%,rgba(10,10,10,0.8) 100%)"></div>
+            <div class="absolute inset-0" style="background:radial-gradient(circle at 80% 20%,<?= $glow ?>,transparent 45%)"></div>
+        </div>
+        <div class="absolute top-1/4 -right-20 h-72 w-72 rounded-full blur-3xl" style="background:<?= $glow ?>" aria-hidden="true"></div>
+
+        <div class="ctr relative z-10 py-20">
+            <div class="max-w-3xl text-center lg:text-left mx-auto lg:mx-0">
+                <span class="mlabel <?= $isAmber ? 'mlabel-a' : 'mlabel-p' ?> hero-anim ha1">
+                    <?php if ($s['flag']): ?>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                    <?php endif; ?>
+                    <?= e($s['eyebrow']) ?>
+                </span>
+
+                <h2 class="hero-anim ha1 mt-6 font-display font-extrabold text-white leading-[0.98] tracking-tight"
+                    style="font-size:clamp(2.25rem,6.5vw,4.25rem)">
+                    <?= e($s['title']) ?>
+                </h2>
+
+                <p class="hero-anim ha2 mt-6 text-lg sm:text-xl text-white/75 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    <?= e($s['lead']) ?>
+                </p>
+
+                <?php if (! empty($s['benefits'])): ?>
+                <ul class="hero-anim ha2 mt-7 grid gap-x-6 gap-y-2.5 sm:grid-cols-2 max-w-xl mx-auto lg:mx-0 text-left">
+                    <?php foreach ($s['benefits'] as $b): ?>
+                    <li class="flex items-start gap-2.5 text-sm sm:text-base text-white/85">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<?= $accentHex ?>" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 mt-0.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                        <?= e($b) ?>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
+
+                <div class="hero-anim ha3 mt-10 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+                    <a href="<?= e($s['href']) ?>" class="btn <?= $btnClass ?> btn-lg" data-analytics="register-cta-click">
+                        <?= e($s['cta']) ?>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <?php if ($s['flag']): ?>
+                    <span class="hidden sm:inline-flex items-center gap-2 self-center rounded-pill border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-2 text-sm font-semibold text-[#F59E0B]">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4 2 7L12 17l-6.5 4 2-7L2 9h7z"/></svg>
+                        <?= e($s['flag']) ?>
+                    </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+
+    </div><!-- /.hero-track -->
+
+    <!-- ── Pagination dots ─────────────────────────────────────────── -->
+    <div class="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5"
+        role="tablist" aria-label="Choose slide">
+        <template x-for="(i, idx) in count" :key="idx">
+            <button type="button" class="hero-dot" role="tab"
+                @click="go(idx)"
+                :aria-current="active===idx ? 'true' : 'false'"
+                :aria-selected="active===idx ? 'true' : 'false'"
+                :aria-label="'Go to slide '+(idx+1)"></button>
+        </template>
     </div>
 </section>
 
@@ -493,6 +685,46 @@ $premiumBenefits = pkgBenefits($premiumPass, ['All Regular Pass benefits','Prior
 <?php endif; ?>
 
 <script>
+function heroSlider(count) {
+    return {
+        active: 0,
+        count: count,
+        delay: 5000,
+        timer: null,
+        reduced: false,
+        touchX: null,
+        init() {
+            this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.resume();
+            // Pause autoplay when the tab is hidden, resume when visible.
+            document.addEventListener('visibilitychange', () => {
+                document.hidden ? this.pause() : this.resume();
+            });
+            // Touch / swipe support
+            this.$el.addEventListener('touchstart', (e) => {
+                this.touchX = e.changedTouches[0].clientX;
+            }, { passive: true });
+            this.$el.addEventListener('touchend', (e) => {
+                if (this.touchX === null) return;
+                const d = e.changedTouches[0].clientX - this.touchX;
+                if (Math.abs(d) > 40) { d < 0 ? this.next() : this.prev(); }
+                this.touchX = null;
+            }, { passive: true });
+        },
+        pause() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
+        resume() {
+            if (this.reduced) return;
+            this.pause();
+            this.timer = setInterval(() => this.next(), this.delay);
+        },
+        go(i) {
+            this.active = (i + this.count) % this.count;
+            this.resume(); // reset the dwell timer after any navigation
+        },
+        next() { this.go(this.active + 1); },
+        prev() { this.go(this.active - 1); },
+    };
+}
 function sponsorForm() {
     return {
         done: false, loading: false, err: '',
