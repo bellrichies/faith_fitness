@@ -147,8 +147,19 @@
             </address>
         </section>
 
+        <section class="mb-8">
+            <h2 class="text-xl font-black text-[#17211f] mb-3">11. Selfie Frame Generator</h2>
+            <p>
+                When you use the Selfie Frame Generator, your uploaded photo is processed locally in your browser to generate
+                your downloadable event image. <strong>We do not store your uploaded photo on our server</strong> unless a future
+                feature clearly asks for your consent. We may record anonymous usage events such as frame generation, download
+                clicks, and registration clicks to improve the campaign experience. These analytics events do not contain your
+                photo or any directly identifiable personal information.
+            </p>
+        </section>
+
         <section>
-            <h2 class="text-xl font-black text-[#17211f] mb-3">11. Changes to This Policy</h2>
+            <h2 class="text-xl font-black text-[#17211f] mb-3">12. Changes to This Policy</h2>
             <p>
                 We may update this Privacy Policy from time to time. Material changes will be communicated via the website or by email.
                 Continued use of the platform after changes constitutes acceptance of the updated policy.

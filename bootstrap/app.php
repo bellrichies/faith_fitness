@@ -15,11 +15,18 @@ use FaithFitness\Repositories\MediaItemRepository;
 use FaithFitness\Repositories\PaymentRepository;
 use FaithFitness\Repositories\RateLimitRepository;
 use FaithFitness\Repositories\RegistrationRepository;
+use FaithFitness\Repositories\SelfieFrameCampaignTextRepository;
+use FaithFitness\Repositories\SelfieFrameEventRepository;
+use FaithFitness\Repositories\SelfieFrameSettingsRepository;
+use FaithFitness\Repositories\SelfieFrameTemplateRepository;
 use FaithFitness\Repositories\SponsorEnquiryRepository;
 use FaithFitness\Repositories\TicketPackageRepository;
 use FaithFitness\Repositories\UserRepository;
 use FaithFitness\Services\AnalyticsService;
 use FaithFitness\Services\AuditLogService;
+use FaithFitness\Services\SelfieFrameAnalyticsService;
+use FaithFitness\Services\SelfieFrameConfigService;
+use FaithFitness\Services\SelfieFrameTemplateService;
 use FaithFitness\Services\EmailQueueService;
 use FaithFitness\Services\LeadCaptureService;
 use FaithFitness\Services\MailService;
@@ -90,6 +97,10 @@ $repos = [
     PaymentRepository::class,
     RateLimitRepository::class,
     RegistrationRepository::class,
+    SelfieFrameCampaignTextRepository::class,
+    SelfieFrameEventRepository::class,
+    SelfieFrameSettingsRepository::class,
+    SelfieFrameTemplateRepository::class,
     SponsorEnquiryRepository::class,
     TicketPackageRepository::class,
     UserRepository::class,
@@ -184,6 +195,26 @@ $container->singleton(PaymentService::class, fn (Container $c): PaymentService =
 
 $container->singleton(AnalyticsService::class, fn (Container $c): AnalyticsService =>
     new AnalyticsService($c->get(Database::class))
+);
+
+$container->singleton(SelfieFrameConfigService::class, fn (Container $c): SelfieFrameConfigService =>
+    new SelfieFrameConfigService(
+        $c->get(SelfieFrameSettingsRepository::class),
+        $c->get(SelfieFrameTemplateRepository::class),
+        $c->get(SelfieFrameCampaignTextRepository::class)
+    )
+);
+
+$container->singleton(SelfieFrameTemplateService::class, fn (Container $c): SelfieFrameTemplateService =>
+    new SelfieFrameTemplateService(
+        $c->get(SelfieFrameTemplateRepository::class),
+        $c->get(SelfieFrameSettingsRepository::class),
+        $c->get(Logger::class)
+    )
+);
+
+$container->singleton(SelfieFrameAnalyticsService::class, fn (Container $c): SelfieFrameAnalyticsService =>
+    new SelfieFrameAnalyticsService($c->get(SelfieFrameEventRepository::class))
 );
 
 // ── Middleware ────────────────────────────────────────────────

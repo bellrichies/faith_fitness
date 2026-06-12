@@ -50,9 +50,13 @@ final class ErrorHandler
 
     public function renderException(Throwable $exception): void
     {
-        $this->logger->error('Unhandled application exception.', [
-            'exception' => $exception,
-        ]);
+        try {
+            $this->logger->error('Unhandled application exception.', [
+                'exception' => $exception,
+            ]);
+        } catch (Throwable $loggingFailure) {
+            error_log('[FaithFitness] Failed to log unhandled exception: ' . $loggingFailure->getMessage());
+        }
 
         $debug = (bool) $this->config->get('app.debug', false);
         $status = 500;

@@ -56,6 +56,7 @@ $nav = [
     ['/admin/tickets',       'Tickets',        'M3 7a2 2 0 012-2h14a2 2 0 012 2v3a2 2 0 100 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 100-4zM14 5v14', ['super_admin','event_manager']],
     ['/admin/faqs',          'FAQs',           'M8.2 9c.5-1.2 2-2 3.8-2 2.2 0 4 1.3 4 3 0 1.4-1.3 2.6-3 2.9-.5.1-1 .5-1 1.1M12 17h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', ['super_admin','event_manager']],
     ['/admin/audit-logs',    'Audit Logs',     'M9 12h6m-6 4h4M9 2h6l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM15 2v5h5', ['super_admin','event_manager']],
+    ['/admin/selfie-frame', 'Selfie Frame',   'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z', ['super_admin','event_manager']],
 ];
 $roleLabel = ucwords(str_replace('_',' ',$role));
 ?>

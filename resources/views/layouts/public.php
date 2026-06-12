@@ -375,5 +375,8 @@ document.addEventListener('DOMContentLoaded',function(){
 <?php if (! empty($pageScripts)): ?>
 <script><?= $pageScripts ?></script>
 <?php endif; ?>
+<?php if (! empty($pageBodyScripts)): ?>
+<?= $pageBodyScripts ?>
+<?php endif; ?>
 </body>
 </html>
