@@ -9,7 +9,9 @@ use FaithFitness\Controllers\PaymentWebhookController;
 use FaithFitness\Controllers\LeadCaptureController;
 use FaithFitness\Controllers\SponsorEnquiryController;
 use FaithFitness\Controllers\PageController;
+use FaithFitness\Controllers\SelfieFrameController;
 use FaithFitness\Controllers\Admin\AuthController;
+use FaithFitness\Controllers\Admin\SelfieFrameAdminController;
 use FaithFitness\Controllers\Admin\DashboardController;
 use FaithFitness\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use FaithFitness\Controllers\Admin\PaymentController as AdminPaymentController;
@@ -58,6 +60,9 @@ return static function (Router $router): void {
     $router->get('/registration/success/{registrationCode}', [RegistrationController::class, 'success']);
 
     $router->post('/sponsor-enquiry', [SponsorEnquiryController::class, 'store'], [CsrfMiddleware::class]);
+
+    // ── Selfie Frame (public) ─────────────────────────────────────
+    $router->get('/selfie-frame', [SelfieFrameController::class, 'show']);
 
     // ── Admin Routes ──────────────────────────────────────────
     $router->get('/admin/login',  [AuthController::class, 'showLogin']);
@@ -112,4 +117,14 @@ return static function (Router $router): void {
     $router->get('/admin/leads/export.csv', [ExportController::class, 'leads'], $manager);
 
     $router->get('/admin/audit-logs',       [AuditLogController::class, 'index'], $manager);
+
+    // ── Selfie Frame (admin) ──────────────────────────────────────
+    $router->get('/admin/selfie-frame',    [SelfieFrameAdminController::class, 'index'],          $manager);
+    $router->post('/admin/selfie-frame/settings', [SelfieFrameAdminController::class, 'updateSettings'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/selfie-frame/templates', [SelfieFrameAdminController::class, 'uploadTemplate'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/selfie-frame/templates/{id}/activate', [SelfieFrameAdminController::class, 'activateTemplate'], [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/selfie-frame/templates/{id}/delete',   [SelfieFrameAdminController::class, 'deleteTemplate'],   [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/selfie-frame/campaign-texts',          [SelfieFrameAdminController::class, 'storeCampaignText'],   [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/selfie-frame/campaign-texts/{id}',     [SelfieFrameAdminController::class, 'updateCampaignText'],  [...$manager, CsrfMiddleware::class]);
+    $router->post('/admin/selfie-frame/campaign-texts/{id}/delete', [SelfieFrameAdminController::class, 'deleteCampaignText'], [...$manager, CsrfMiddleware::class]);
 };

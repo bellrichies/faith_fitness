@@ -112,4 +112,45 @@ if ((int) $existing['cnt'] === 0) {
     echo "  [SKIP] faqs already exist.\n";
 }
 
+// ── Selfie Frame Settings ─────────────────────────────────────
+$existing = $pdo->query('SELECT COUNT(*) AS cnt FROM selfie_frame_settings')->fetch();
+if ((int) $existing['cnt'] === 0) {
+    $pdo->prepare(
+        'INSERT INTO selfie_frame_settings
+             (is_enabled, active_template_id, event_date, event_venue, website_url, default_campaign_text, allow_text_selection)
+         VALUES (1, NULL, ?, ?, ?, ?, 1)'
+    )->execute([
+        'Saturday, July 18, 2026',
+        '12/13 Phidel College Street, Isheri-Olofin, Idimu, Lagos State',
+        'faithfitness.cardinapoints.com.ng',
+        "I'M JOINING THE MOVEMENT",
+    ]);
+    echo "  [OK] selfie_frame_settings seeded.\n";
+} else {
+    echo "  [SKIP] selfie_frame_settings already exists.\n";
+}
+
+// ── Selfie Frame Campaign Texts ───────────────────────────────
+$existing = $pdo->query('SELECT COUNT(*) AS cnt FROM selfie_frame_campaign_texts')->fetch();
+if ((int) $existing['cnt'] === 0) {
+    $stmt = $pdo->prepare(
+        'INSERT INTO selfie_frame_campaign_texts (text, is_active, sort_order) VALUES (?, 1, ?)'
+    );
+
+    $texts = [
+        [1, "I'M JOINING THE MOVEMENT"],
+        [2, 'I WILL BE THERE'],
+        [3, 'SEE YOU AT FAITH & FITNESS RALLY'],
+        [4, 'FIT FOR PURPOSE'],
+    ];
+
+    foreach ($texts as [$order, $text]) {
+        $stmt->execute([$text, $order]);
+    }
+
+    echo "  [OK] selfie_frame_campaign_texts seeded (" . count($texts) . " texts).\n";
+} else {
+    echo "  [SKIP] selfie_frame_campaign_texts already exist.\n";
+}
+
 echo "Seeding complete.\n";

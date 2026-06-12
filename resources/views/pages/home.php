@@ -291,6 +291,53 @@ $heroCount = count($heroSlides) + 1; // +1 for slide 1
     </div>
 </section>
 
+<!-- ══ SELFIE FRAME GENERATOR ════════════════════════════════════ -->
+<section id="selfie-frame" class="scroll-target sec bg-[#F0FDF4]">
+    <div class="ctr">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <!-- Text -->
+            <div class="fade-up">
+                <span class="mlabel mlabel-p mb-4">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Selfie Frame Generator
+                </span>
+                <h2 class="font-display font-bold text-[#111] tracking-tight mb-4" style="font-size:clamp(1.75rem,4vw,2.5rem)">
+                    Create Your Faith &amp; Fitness Rally Selfie Frame
+                </h2>
+                <p class="text-[#374151] text-lg leading-relaxed mb-6">
+                    Join the movement before event day. Upload your photo, generate your official Faith &amp; Fitness Rally frame, and share it with your friends.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="/selfie-frame" class="btn btn-primary" data-analytics="home-selfie-frame-cta">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        Generate My Selfie Frame
+                    </a>
+                    <a href="/register?source=selfie-frame-section" class="btn btn-outline" data-analytics="home-selfie-frame-register">
+                        Register For Event
+                    </a>
+                </div>
+            </div>
+            <!-- Visual -->
+            <div class="fade-up d2 flex flex-col gap-4">
+                <?php foreach ([
+                    ['1','Upload Your Photo',    'Choose a JPG or PNG from your phone or device.'],
+                    ['2','Crop &amp; Adjust',    'Drag, zoom, and reposition to fit perfectly.'],
+                    ['3','Generate Your Frame',  'Get a branded 1080×1080 PNG in seconds.'],
+                    ['4','Share &amp; Inspire',  'Post on WhatsApp, Facebook, X, or Instagram.'],
+                ] as $step): ?>
+                <div class="flex items-start gap-4 rounded-xl bg-white border border-[#E5E7EB] p-4 shadow-sm">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#22C55E]/10 text-[#22C55E] font-black font-display"><?= e($step[0]) ?></div>
+                    <div>
+                        <p class="font-bold text-[#111] text-sm"><?= $step[1] ?></p>
+                        <p class="text-xs text-[#6B7280] mt-0.5"><?= e($step[2]) ?></p>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- ══ WHAT TO EXPECT ════════════════════════════════════════════ -->
 <section id="about" class="scroll-target sec bg-white">
     <div class="ctr">
