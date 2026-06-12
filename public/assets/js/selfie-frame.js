@@ -5,9 +5,13 @@
 (function () {
     'use strict';
 
+    window.FaithFitnessSelfieFrameBooted = true;
+
     // ── Config ────────────────────────────────────────────────────
     var API_CONFIG   = '/api/selfie-frame/config';
     var API_EVENTS   = '/api/selfie-frame/events';
+    var CROP_CSS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css';
+    var CROP_JS_URL  = 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js';
     var MAX_BYTES    = 10 * 1024 * 1024; // 10 MB
     var ALLOWED_MIME = ['image/jpeg', 'image/jpg', 'image/png'];
     var SHARE_MSG    = "I’ve joined the movement! Join me at Faith & Fitness Rally Lagos. 🏋️‍♂️🙏";
@@ -18,11 +22,21 @@
     var cropper     = null;
     var objectUrl   = null;
     var selectedText = '';
+    var cropperLoadPromise = null;
 
     // ── DOM helpers ───────────────────────────────────────────────
     function el(id) { return document.getElementById(id); }
     function show(id) { var e = el(id); if (e) e.classList.remove('hidden'); }
     function hide(id) { var e = el(id); if (e) e.classList.add('hidden'); }
+
+    function showConfigError(message) {
+        var msg = el('sf-config-error-msg');
+        if (msg && message) msg.textContent = message;
+        hide('sf-loading');
+        hide('sf-wizard');
+        hide('sf-disabled');
+        show('sf-config-error');
+    }
 
     function showStep(step) {
         ['sf-step-text','sf-step-upload','sf-step-crop','sf-step-preview'].forEach(function (id) {
@@ -67,7 +81,6 @@
 
     // ── Init ──────────────────────────────────────────────────────
     function init() {
-        trackEvent('page_view');
         fetchConfig();
         wireListeners();
     }
@@ -78,15 +91,24 @@
         hide('sf-disabled');
         hide('sf-config-error');
 
-        fetch(API_CONFIG, { headers: { 'Accept': 'application/json' } })
-            .then(function (res) { return res.json(); })
+        fetchWithTimeout(API_CONFIG, { headers: { 'Accept': 'application/json' } }, 8000)
+            .then(function (res) {
+                if (!res.ok) {
+                    throw new Error('Config request failed with HTTP ' + res.status + ' at ' + API_CONFIG + '.');
+                }
+
+                return res.json();
+            })
             .then(function (res) {
                 hide('sf-loading');
                 if (!res.success || !res.data) {
-                    show('sf-config-error');
+                    showConfigError(res.message || 'Frame configuration was not available from the server.');
                     return;
                 }
                 config = res.data;
+                // Fire page_view only after config loads — avoids concurrent session
+                // lock contention with this fetch on PHP file-based sessions.
+                trackEvent('page_view');
                 if (!config.enabled) {
                     show('sf-disabled');
                     return;
@@ -95,10 +117,132 @@
                 show('sf-wizard');
                 showStep('text');
             })
-            .catch(function () {
-                hide('sf-loading');
-                show('sf-config-error');
+            .catch(function (error) {
+                var message = error && error.message
+                    ? error.message
+                    : 'Unable to reach the frame configuration endpoint.';
+                showConfigError(message);
             });
+    }
+
+    // ── Async helpers ──────────────────────────────────────────────
+    function fetchWithTimeout(url, options, timeoutMs) {
+        if (!window.AbortController) {
+            return fetch(url, options);
+        }
+
+        var controller = new AbortController();
+        var timer = window.setTimeout(function () {
+            controller.abort();
+        }, timeoutMs);
+
+        var requestOptions = Object.assign({}, options || {}, { signal: controller.signal });
+
+        return fetch(url, requestOptions).finally(function () {
+            window.clearTimeout(timer);
+        });
+    }
+
+    function ensureCropperReady() {
+        if (window.Cropper) {
+            return Promise.resolve();
+        }
+
+        if (cropperLoadPromise) {
+            return cropperLoadPromise;
+        }
+
+        cropperLoadPromise = Promise.all([
+            loadStylesheet(CROP_CSS_URL, 'sf-cropper-css'),
+            loadScript(CROP_JS_URL, 'sf-cropper-js'),
+        ]).then(function () {
+            if (!window.Cropper) {
+                throw new Error('Cropper library unavailable');
+            }
+        }).catch(function (error) {
+            cropperLoadPromise = null;
+            throw error;
+        });
+
+        return cropperLoadPromise;
+    }
+
+    function loadStylesheet(href, id) {
+        return new Promise(function (resolve, reject) {
+            var existing = document.getElementById(id);
+
+            if (existing) {
+                if (existing.getAttribute('data-loaded') === 'true') {
+                    resolve();
+                    return;
+                }
+
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+                return;
+            }
+
+            var link = document.createElement('link');
+            var timer = window.setTimeout(function () {
+                link.remove();
+                reject(new Error('Stylesheet load timeout'));
+            }, 8000);
+
+            link.id = id;
+            link.rel = 'stylesheet';
+            link.href = href;
+            link.crossOrigin = 'anonymous';
+            link.onload = function () {
+                window.clearTimeout(timer);
+                link.setAttribute('data-loaded', 'true');
+                resolve();
+            };
+            link.onerror = function () {
+                window.clearTimeout(timer);
+                link.remove();
+                reject(new Error('Stylesheet load failed'));
+            };
+            document.head.appendChild(link);
+        });
+    }
+
+    function loadScript(src, id) {
+        return new Promise(function (resolve, reject) {
+            var existing = document.getElementById(id);
+
+            if (existing) {
+                if (existing.getAttribute('data-loaded') === 'true') {
+                    resolve();
+                    return;
+                }
+
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+                return;
+            }
+
+            var script = document.createElement('script');
+            var timer = window.setTimeout(function () {
+                script.remove();
+                reject(new Error('Script load timeout'));
+            }, 8000);
+
+            script.id = id;
+            script.src = src;
+            script.async = true;
+            script.crossOrigin = 'anonymous';
+            script.onload = function () {
+                window.clearTimeout(timer);
+                script.setAttribute('data-loaded', 'true');
+                resolve();
+            };
+            script.onerror = function () {
+                window.clearTimeout(timer);
+                script.remove();
+                reject(new Error('Script load failed'));
+            };
+            document.head.appendChild(script);
+        });
     }
 
     // ── Step 1: Campaign text ──────────────────────────────────────
@@ -193,8 +337,16 @@
         if (img) {
             img.src = objectUrl;
             img.onload = function () {
-                initCropper();
-                showStep('crop');
+                ensureCropperReady()
+                    .then(function () {
+                        showStep('crop');
+                        window.requestAnimationFrame(initCropper);
+                    })
+                    .catch(function () {
+                        trackEvent('generation_failed', { source: 'cropper_load_error' });
+                        if (errMsg) errMsg.textContent = 'The photo editor could not load. Please refresh and try again.';
+                        if (errDiv) errDiv.classList.remove('hidden');
+                    });
             };
             img.onerror = function () {
                 trackEvent('generation_failed', { source: 'image_load_error' });
@@ -210,6 +362,7 @@
         if (cropper) { cropper.destroy(); cropper = null; }
         var img = el('sf-crop-img');
         if (!img) return;
+        if (!window.Cropper) return;
         cropper = new Cropper(img, {
             aspectRatio: 1,
             viewMode: 1,

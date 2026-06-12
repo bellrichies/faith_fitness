@@ -24,8 +24,12 @@ final class SelfieFrameController
     }
 
     /** GET /selfie-frame */
-    public function show(Request $request): Response
+    public function show(Request $_request): Response
     {
+        $scriptPath = public_path('assets/js/selfie-frame.js');
+        $scriptUrl = asset('assets/js/selfie-frame.js')
+            . '?v=' . (is_file($scriptPath) ? (string) filemtime($scriptPath) : (string) time());
+
         return Response::html($this->view->render('pages/selfie-frame', [
             'pageTitle'             => 'Create Your Selfie Frame | Faith & Fitness Rally Lagos',
             'metaDescription'       => 'Upload your photo, generate your official Faith & Fitness Rally frame, and share it with your friends.',
@@ -35,9 +39,8 @@ final class SelfieFrameController
             'whatsappSupportNumber' => $this->config->get('app.contact.whatsapp_support_number'),
             'pageStyles'            => $this->inlineStyles(),
             'pageBodyScripts'       => implode("\n", [
-                '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" integrity="sha512-UtLOu9C7NuThQhuXXrGwx9Jb8ua9KAj0IQTTU0SxMSP9xkMzz4IrPPNjMvRZDKAnfN+rYg38XA2d7QfVeJIg==" crossorigin="anonymous" referrerpolicy="no-referrer">',
-                '<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js" integrity="sha512-JyCZjCOZoyeQZDp6lJC0yfCUpMDZzLzFLFRLG3moXe42WMPZ3H0F73mHzOl6cXV7JJZbdNFgRDansHMLx+B0g==" crossorigin="anonymous" referrerpolicy="no-referrer"><\/script>',
-                '<script src="/assets/js/selfie-frame.js"><\/script>',
+                '<script src="' . e($scriptUrl) . '" defer></script>',
+                $this->scriptLoadFallback(),
             ]),
         ], 'layouts/public'));
     }
@@ -45,7 +48,9 @@ final class SelfieFrameController
     private function inlineStyles(): string
     {
         return <<<'CSS'
-#sf-wizard { display:flex; flex-direction:column; gap:1.5rem; }
+#sf-main .hidden { display:none !important; }
+#sf-wizard { flex-direction:column; gap:1.5rem; }
+#sf-wizard:not(.hidden) { display:flex; }
 #sf-step-text, #sf-step-upload, #sf-step-crop, #sf-step-preview { display:none; }
 #sf-step-text.sf-active, #sf-step-upload.sf-active, #sf-step-crop.sf-active, #sf-step-preview.sf-active { display:block; }
 .sf-step-indicator { display:flex; gap:.5rem; margin-bottom:1.5rem; }
@@ -67,9 +72,36 @@ final class SelfieFrameController
 CSS;
     }
 
-    /** GET /api/selfie-frame/config */
-    public function config(Request $request): Response
+    private function scriptLoadFallback(): string
     {
+        return <<<'HTML'
+<script>
+window.setTimeout(function () {
+    if (window.FaithFitnessSelfieFrameBooted) return;
+
+    var loading = document.getElementById('sf-loading');
+    var wizard = document.getElementById('sf-wizard');
+    var error = document.getElementById('sf-config-error');
+    var message = document.getElementById('sf-config-error-msg');
+
+    if (loading) loading.classList.add('hidden');
+    if (wizard) wizard.classList.add('hidden');
+    if (message) {
+        message.textContent = 'The generator script did not load. Please refresh the page or check that /assets/js/selfie-frame.js is deployed.';
+    }
+    if (error) error.classList.remove('hidden');
+}, 5000);
+</script>
+HTML;
+    }
+
+    /** GET /api/selfie-frame/config */
+    public function config(Request $_request): Response
+    {
+        // Config is read-only — release the session lock immediately so concurrent
+        // requests (e.g. the analytics POST that fires at the same time) are not blocked.
+        $this->session->close();
+
         try {
             $cfg = $this->configService->buildPublicConfig();
             return Response::json(['success' => true, 'data' => $cfg]);
@@ -81,7 +113,10 @@ CSS;
     /** POST /api/selfie-frame/events */
     public function recordEvent(Request $request): Response
     {
+        // Read the session UUID then release the lock so other concurrent requests
+        // (e.g. the config GET) are not blocked while we do the database write.
         $sessionUuid = $this->resolveSessionUuid();
+        $this->session->close();
 
         try {
             $result = $this->analyticsService->record($request, $sessionUuid);

@@ -24,7 +24,7 @@ class SelfieFrameTemplateRepository extends BaseRepository
     }
 
     /** @return array<string, mixed>|null */
-    public function findById(int $id): ?array
+    public function find(int $id): ?array
     {
         $row = $this->db->selectOne(
             'SELECT * FROM `' . self::TABLE . '` WHERE `id` = ? LIMIT 1',

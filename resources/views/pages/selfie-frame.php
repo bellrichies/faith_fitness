@@ -72,7 +72,7 @@
             <!-- Config error -->
             <div id="sf-config-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-5 text-center" role="alert">
                 <p class="font-bold text-red-700 mb-1">Unable to load frame configuration.</p>
-                <p class="text-sm text-red-600 mb-3">Please refresh the page or try again later.</p>
+                <p class="text-sm text-red-600 mb-3" id="sf-config-error-msg">Please refresh the page or try again later.</p>
                 <button onclick="window.location.reload()" class="btn btn-outline" style="color:#991B1B;border-color:#FCA5A5">Retry</button>
             </div>
 

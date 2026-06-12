@@ -180,7 +180,7 @@ final class SelfieFrameAdminController
     /** POST /admin/selfie-frame/campaign-texts/{id} */
     public function updateCampaignText(Request $request, string $id): Response
     {
-        $existing = $this->campaignTextRepo->findById((int) $id);
+        $existing = $this->campaignTextRepo->find((int) $id);
         if (! $existing) {
             $this->session->set('_error', 'Campaign text not found.');
             return Response::redirect('/admin/selfie-frame');

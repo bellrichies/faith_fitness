@@ -94,7 +94,7 @@ final class SelfieFrameTemplateService
 
     public function activateTemplate(int $id): bool
     {
-        $template = $this->templateRepo->findById($id);
+        $template = $this->templateRepo->find($id);
         if (! $template) {
             return false;
         }
@@ -106,7 +106,7 @@ final class SelfieFrameTemplateService
 
     public function deleteTemplate(int $id): bool
     {
-        $template = $this->templateRepo->findById($id);
+        $template = $this->templateRepo->find($id);
         if (! $template) {
             return false;
         }

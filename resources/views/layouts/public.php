@@ -6,6 +6,7 @@
     <title><?= e($pageTitle ?? 'Faith & Fitness Rally Lagos | Fitness, Faith & Community') ?></title>
     <meta name="description" content="<?= e($metaDescription ?? 'Register for Faith & Fitness Rally Lagos — a powerful event combining fitness, faith, inspiration, networking, and community growth.') ?>">
     <meta name="theme-color" content="#0A0A0A">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0A0A'/%3E%3Cpath d='M16 4c-2.5 5-6 9.2-6 15a6 6 0 0 0 12 0c0-5.8-3.5-10-6-15z' fill='none' stroke='%2322C55E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <?php if (! empty($canonicalUrl)): ?>
     <link rel="canonical" href="<?= e($canonicalUrl) ?>">
     <?php endif; ?>

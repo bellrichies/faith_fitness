@@ -51,7 +51,7 @@ final class SelfieFrameConfigService
         $template = null;
 
         if (! empty($settings['active_template_id'])) {
-            $template = $this->templateRepo->findById((int) $settings['active_template_id']);
+            $template = $this->templateRepo->find((int) $settings['active_template_id']);
         }
 
         if (! $template) {
